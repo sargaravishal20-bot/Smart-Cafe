@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { fetchOrder, getApiBaseUrl } from "../api/api";
 
+const STEPS = ["PENDING", "PREPARING", "READY", "COMPLETED"];
+
 const STATUS_MESSAGES = {
   PENDING: "Order received. Waiting for kitchen staff to accept.",
-  PREPARING: "Kitchen accepted your order and is preparing it.",
-  READY: "Your order is ready to be served.",
-  COMPLETED: "Order completed. Thank you!",
+  PREPARING: "Kitchen accepted your order and is preparing it now.",
+  READY: "Your order is ready! It will reach your table shortly.",
+  COMPLETED: "Order completed. Enjoy your meal!",
   CANCELLED: "This order was cancelled by staff.",
 };
 
@@ -75,14 +77,16 @@ export default function OrderTrackPage() {
     );
   }
 
+  const currentStepIndex = STEPS.indexOf(order.status);
+
   return (
-    <div className="container" style={{ maxWidth: 640 }}>
+    <div className="container" style={{ maxWidth: 660 }}>
       <div className="card">
         <div className="row-between" style={{ marginBottom: 10 }}>
           <div>
             <h2 style={{ margin: 0 }}>{order.orderNumber}</h2>
             <div className="muted">
-              Table {order.tableNumber} | {order.customerName} ({order.customerPhone})
+              Table {order.tableNumber} • {order.customerName} ({order.customerPhone})
             </div>
           </div>
           <span className={`badge status-${order.status}`} style={{ fontSize: 13 }}>
@@ -90,20 +94,38 @@ export default function OrderTrackPage() {
           </span>
         </div>
 
-        <div className="alert alert-success">
+        {order.status !== "CANCELLED" && (
+          <div className="stepper">
+            {STEPS.map((step, index) => {
+              let cls = "step-box";
+              if (index < currentStepIndex || order.status === "COMPLETED") {
+                cls += " done";
+              } else if (index === currentStepIndex) {
+                cls += " current";
+              }
+              return (
+                <div key={step} className={cls}>
+                  {step}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className={`alert ${order.status === "CANCELLED" ? "alert-error" : "alert-success"}`}>
           <div>{STATUS_MESSAGES[order.status]}</div>
           <div className="muted" style={{ marginTop: 4 }}>
-            Live Status: {liveConnected ? "Connected" : "Connecting..."}
+            Live Updates: {liveConnected ? "Connected" : "Reconnecting..."}
           </div>
         </div>
 
-        <h4 style={{ marginBottom: 8 }}>Order Items</h4>
+        <h4 style={{ marginBottom: 8 }}>Order Summary</h4>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {order.items.map((item) => (
             <div
               key={item.id}
               style={{
-                borderBottom: "1px solid #e5e7eb",
+                borderBottom: "1px solid #f1f5f9",
                 paddingBottom: 8,
               }}
             >
@@ -129,13 +151,13 @@ export default function OrderTrackPage() {
         </div>
 
         <div className="row-between" style={{ marginTop: 14, fontSize: 16 }}>
-          <strong>Total</strong>
+          <strong>Final Total</strong>
           <strong>₹{order.totalAmount}</strong>
         </div>
 
         <div style={{ marginTop: 16 }}>
           <Link to={`/menu?table=${order.tableNumber}`} className="btn btn-sm">
-            Back to Menu
+            Order More Items
           </Link>
         </div>
       </div>

@@ -46,7 +46,7 @@ export default function StaffPage() {
         if (prev.some((o) => o.id === incoming.id)) return prev;
         return [incoming, ...prev];
       });
-      setNotice(`New order: ${incoming.orderNumber} (Table ${incoming.tableNumber})`);
+      setNotice(`New order received: ${incoming.orderNumber} (Table ${incoming.tableNumber})`);
     });
 
     eventSource.addEventListener("order_updated", (event) => {
@@ -98,14 +98,14 @@ export default function StaffPage() {
         <div>
           <h2 style={{ margin: 0 }}>Staff Kitchen Dashboard</h2>
           <div className="muted">
-            Live Updates: {liveConnected ? "Connected" : "Disconnected"}
+            Live Stream: {liveConnected ? "Connected" : "Reconnecting..."}
           </div>
         </div>
 
         <form onSubmit={handleSaveStaffKey} className="row-gap">
           <input
             className="input"
-            style={{ width: 160 }}
+            style={{ width: 165 }}
             value={staffKeyInput}
             onChange={(e) => setStaffKeyInput(e.target.value)}
             placeholder="Staff key"
@@ -118,16 +118,16 @@ export default function StaffPage() {
 
       <div className="stats-row">
         <div className="card">
-          <div className="muted">Active Orders</div>
-          <strong style={{ fontSize: 20 }}>{activeCount}</strong>
+          <div className="muted">Active Queue</div>
+          <strong style={{ fontSize: 22 }}>{activeCount}</strong>
         </div>
         <div className="card">
           <div className="muted">Completed</div>
-          <strong style={{ fontSize: 20 }}>{completedCount}</strong>
+          <strong style={{ fontSize: 22 }}>{completedCount}</strong>
         </div>
         <div className="card">
-          <div className="muted">Revenue</div>
-          <strong style={{ fontSize: 20 }}>₹{totalRevenue}</strong>
+          <div className="muted">Total Revenue</div>
+          <strong style={{ fontSize: 22 }}>₹{totalRevenue}</strong>
         </div>
       </div>
 
@@ -142,7 +142,7 @@ export default function StaffPage() {
 
       {error && <div className="alert alert-error">{error}</div>}
 
-      <div className="row-gap" style={{ marginBottom: 14 }}>
+      <div className="row-gap" style={{ marginBottom: 16 }}>
         {STATUS_FILTERS.map((st) => (
           <button
             key={st}
@@ -157,17 +157,24 @@ export default function StaffPage() {
       {loading && <div className="card">Loading orders...</div>}
 
       {!loading && visibleOrders.length === 0 && (
-        <div className="empty-state">No orders found.</div>
+        <div className="empty-state">No orders in this status.</div>
       )}
 
       <div className="grid">
         {visibleOrders.map((order) => (
-          <div key={order.id} className="card">
+          <div key={order.id} className={`card ticket-${order.status}`}>
             <div className="row-between" style={{ marginBottom: 8 }}>
               <div>
                 <strong>{order.orderNumber}</strong>
                 <div className="muted">
-                  Table {order.tableNumber} | {order.customerName} ({order.customerPhone})
+                  Table {order.tableNumber} • {order.customerName}
+                </div>
+                <div className="muted" style={{ fontSize: 11.5 }}>
+                  {order.customerPhone} •{" "}
+                  {new Date(order.createdAt).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </div>
               </div>
               <span className={`badge status-${order.status}`}>{order.status}</span>
@@ -175,8 +182,8 @@ export default function StaffPage() {
 
             <div
               style={{
-                borderTop: "1px solid #e5e7eb",
-                borderBottom: "1px solid #e5e7eb",
+                borderTop: "1px solid #f1f5f9",
+                borderBottom: "1px solid #f1f5f9",
                 padding: "8px 0",
                 margin: "8px 0",
               }}
@@ -193,7 +200,7 @@ export default function StaffPage() {
                     <div className="muted">+ {item.addons.map((a) => a.addonName).join(", ")}</div>
                   )}
                   {item.specialNote && (
-                    <div style={{ fontSize: 12, color: "#b45309" }}>
+                    <div style={{ fontSize: 12, color: "#c2410c", fontWeight: 500 }}>
                       Note: {item.specialNote}
                     </div>
                   )}
@@ -202,7 +209,7 @@ export default function StaffPage() {
             </div>
 
             <div className="row-between" style={{ marginBottom: 10 }}>
-              <span className="muted">Total</span>
+              <span className="muted">Order Total</span>
               <strong>₹{order.totalAmount}</strong>
             </div>
 

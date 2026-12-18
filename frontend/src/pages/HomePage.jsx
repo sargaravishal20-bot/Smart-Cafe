@@ -17,10 +17,12 @@ export default function HomePage() {
 
   return (
     <div className="container">
-      <h2 style={{ marginTop: 0, marginBottom: 4 }}>Cafe Tables (QR Codes)</h2>
-      <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>
-        Scan a table QR code or click Open Menu to place an order for that table.
-      </p>
+      <div style={{ marginBottom: 18 }}>
+        <h2 style={{ margin: 0 }}>Cafe Tables</h2>
+        <div className="muted">
+          Scan a table QR code on mobile or click Open Menu to test ordering for that table.
+        </div>
+      </div>
 
       {loading && <div className="card">Loading tables...</div>}
       {error && <div className="alert alert-error">{error}</div>}
@@ -34,18 +36,33 @@ export default function HomePage() {
           const tableUrl = `${window.location.origin}/menu?table=${table.tableNumber}`;
           return (
             <div key={table.id} className="card" style={{ textAlign: "center" }}>
-              <div style={{ fontWeight: 700, fontSize: 16 }}>{table.tableNumber}</div>
-              <div className="muted" style={{ marginBottom: 10 }}>
-                {table.label}
+              <div className="row-between" style={{ marginBottom: 10 }}>
+                <span className="badge status-PREPARING">{table.tableNumber}</span>
+                <span className="muted">{table.label}</span>
               </div>
 
-              <div style={{ marginBottom: 12 }}>
-                <QRCodeSVG value={tableUrl} size={130} />
+              <div
+                style={{
+                  display: "inline-block",
+                  padding: 10,
+                  borderRadius: 8,
+                  border: "1px solid #e2e8f0",
+                  background: "#ffffff",
+                  marginBottom: 12,
+                }}
+              >
+                <QRCodeSVG value={tableUrl} size={135} />
               </div>
 
-              <Link to={`/menu?table=${table.tableNumber}`} className="btn btn-primary btn-sm">
-                Open Menu
-              </Link>
+              <div>
+                <Link
+                  to={`/menu?table=${table.tableNumber}`}
+                  className="btn btn-primary btn-sm"
+                  style={{ display: "inline-block", width: "100%" }}
+                >
+                  Open {table.tableNumber} Menu
+                </Link>
+              </div>
             </div>
           );
         })}
