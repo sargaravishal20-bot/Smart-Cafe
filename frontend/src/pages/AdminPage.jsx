@@ -18,10 +18,8 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  // New Category form
   const [catName, setCatName] = useState("");
 
-  // New Menu Item form
   const [newItem, setNewItem] = useState({
     name: "",
     description: "",
@@ -31,11 +29,9 @@ export default function AdminPage() {
     isVeg: true,
   });
 
-  // Inline Edit state for an item
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ name: "", description: "", price: "", imageUrl: "" });
 
-  // Inline Add-on form per item
   const [addonForm, setAddonForm] = useState({ menuItemId: null, name: "", price: "" });
 
   function loadAll() {
@@ -150,7 +146,7 @@ export default function AdminPage() {
     setError("");
     try {
       await deleteMenuItem(id);
-      setMessage("Menu item deleted (historical orders preserved).");
+      setMessage("Menu item deleted.");
       loadAll();
     } catch (err) {
       setError(err.message);
@@ -184,19 +180,18 @@ export default function AdminPage() {
 
   return (
     <div className="container">
-      <h1 style={{ marginTop: 0 }}>Menu Management</h1>
+      <h2 style={{ marginTop: 0 }}>Menu Management</h2>
 
       {error && <div className="alert alert-error">{error}</div>}
       {message && <div className="alert alert-success">{message}</div>}
 
-      {/* Categories Section */}
-      <div className="card" style={{ marginBottom: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Categories</h3>
-        <form onSubmit={handleCreateCategory} className="row-gap" style={{ marginBottom: 12 }}>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h4 style={{ marginTop: 0, marginBottom: 10 }}>Categories</h4>
+        <form onSubmit={handleCreateCategory} className="row-gap" style={{ marginBottom: 10 }}>
           <input
             className="input"
-            style={{ maxWidth: 260 }}
-            placeholder="New category name"
+            style={{ maxWidth: 240 }}
+            placeholder="Category name"
             value={catName}
             onChange={(e) => setCatName(e.target.value)}
             required
@@ -212,15 +207,15 @@ export default function AdminPage() {
               key={cat.id}
               className="row-gap"
               style={{
-                padding: "4px 10px",
-                border: "1px solid var(--border)",
-                borderRadius: 8,
+                padding: "3px 8px",
+                border: "1px solid #d1d5db",
+                borderRadius: 4,
               }}
             >
               {cat.name}
               <button
                 className="btn btn-sm btn-danger"
-                style={{ padding: "1px 6px" }}
+                style={{ padding: "1px 5px" }}
                 onClick={() => handleDeleteCategory(cat.id)}
               >
                 x
@@ -230,9 +225,8 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Add New Menu Item */}
-      <div className="card" style={{ marginBottom: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Add New Menu Item</h3>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h4 style={{ marginTop: 0, marginBottom: 10 }}>Add New Menu Item</h4>
         <form onSubmit={handleCreateItem}>
           <div className="grid">
             <div className="field">
@@ -246,7 +240,7 @@ export default function AdminPage() {
             </div>
 
             <div className="field">
-              <label>Price (Rs.)</label>
+              <label>Price (₹)</label>
               <input
                 className="input"
                 type="number"
@@ -275,7 +269,7 @@ export default function AdminPage() {
             </div>
 
             <div className="field">
-              <label>Diet Type</label>
+              <label>Type</label>
               <select
                 className="select"
                 value={String(newItem.isVeg)}
@@ -287,207 +281,207 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="field">
-            <label>Description</label>
-            <input
-              className="input"
-              value={newItem.description}
-              onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
-            />
+          <div className="grid">
+            <div className="field">
+              <label>Description</label>
+              <input
+                className="input"
+                value={newItem.description}
+                onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label>Image URL</label>
+              <input
+                className="input"
+                value={newItem.imageUrl}
+                onChange={(e) => setNewItem({ ...newItem, imageUrl: e.target.value })}
+                placeholder="https://..."
+              />
+            </div>
           </div>
 
-          <div className="field">
-            <label>Image URL (optional)</label>
-            <input
-              className="input"
-              value={newItem.imageUrl}
-              onChange={(e) => setNewItem({ ...newItem, imageUrl: e.target.value })}
-              placeholder="https://..."
-            />
-          </div>
-
-          <button type="submit" className="btn btn-primary">
-            Create Menu Item
+          <button type="submit" className="btn btn-primary btn-sm">
+            Create Item
           </button>
         </form>
       </div>
 
-      {/* Menu Items List */}
-      <h3>Existing Menu Items ({items.length})</h3>
+      <h4 style={{ marginBottom: 8 }}>Menu Items ({items.length})</h4>
       {loading && <div className="card">Loading items...</div>}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {items.map((item) => (
-          <div key={item.id} className="card">
-            {editingId === item.id ? (
-              <div>
-                <div className="grid">
-                  <div className="field">
-                    <label>Name</label>
-                    <input
-                      className="input"
-                      value={editForm.name}
-                      onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                    />
-                  </div>
-                  <div className="field">
-                    <label>Price (Rs.)</label>
-                    <input
-                      className="input"
-                      type="number"
-                      value={editForm.price}
-                      onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                    />
-                  </div>
-                </div>
-                <div className="field">
-                  <label>Description</label>
-                  <input
-                    className="input"
-                    value={editForm.description}
-                    onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                  />
-                </div>
-                <div className="field">
-                  <label>Image URL</label>
-                  <input
-                    className="input"
-                    value={editForm.imageUrl}
-                    onChange={(e) => setEditForm({ ...editForm, imageUrl: e.target.value })}
-                  />
-                </div>
-                <div className="row-gap">
-                  <button className="btn btn-primary btn-sm" onClick={() => saveEdit(item.id)}>
-                    Save Changes
-                  </button>
-                  <button className="btn btn-sm" onClick={() => setEditingId(null)}>
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <div className="row-between" style={{ flexWrap: "wrap" }}>
-                  <div>
-                    <strong>{item.name}</strong> — Rs. {item.price}{" "}
-                    <span className="muted">({item.category?.name})</span>
-                    {!item.isAvailable && (
-                      <span className="badge status-CANCELLED" style={{ marginLeft: 8 }}>
-                        Disabled
-                      </span>
-                    )}
-                    <div className="muted">{item.description}</div>
-                  </div>
-
-                  <div className="row-gap">
-                    <button
-                      className={`btn btn-sm ${item.isAvailable ? "" : "btn-success"}`}
-                      onClick={() => handleToggleAvailable(item)}
-                    >
-                      {item.isAvailable ? "Disable" : "Enable"}
-                    </button>
-                    <button className="btn btn-sm" onClick={() => startEdit(item)}>
-                      Edit
-                    </button>
-                    <button
-                      className="btn btn-sm btn-danger"
-                      onClick={() => handleDeleteItem(item.id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-
-                {/* Add-ons management for this item */}
-                <div
-                  style={{
-                    marginTop: 10,
-                    paddingTop: 10,
-                    borderTop: "1px solid var(--border)",
-                  }}
-                >
-                  <div className="row-gap" style={{ marginBottom: 6 }}>
-                    <span className="muted" style={{ fontSize: "0.84rem" }}>
-                      Add-ons:
-                    </span>
-                    {(item.addons || []).map((addon) => (
-                      <span
-                        key={addon.id}
-                        className="row-gap"
-                        style={{
-                          fontSize: "0.82rem",
-                          padding: "2px 8px",
-                          background: "#f6f1ea",
-                          borderRadius: 6,
-                        }}
-                      >
-                        {addon.name} (+Rs. {addon.price})
-                        <button
-                          style={{
-                            border: "none",
-                            background: "transparent",
-                            color: "var(--red)",
-                            cursor: "pointer",
-                            fontWeight: 700,
-                          }}
-                          onClick={() => handleDeleteAddon(addon.id)}
-                        >
-                          x
-                        </button>
-                      </span>
-                    ))}
-
-                    <button
-                      className="btn btn-sm"
-                      onClick={() =>
-                        setAddonForm({ menuItemId: item.id, name: "", price: "" })
-                      }
-                    >
-                      + Add-on
-                    </button>
-                  </div>
-
-                  {addonForm.menuItemId === item.id && (
-                    <form
-                      onSubmit={(e) => handleAddAddon(e, item.id)}
-                      className="row-gap"
-                      style={{ marginTop: 8 }}
-                    >
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Add-ons</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.id}>
+                {editingId === item.id ? (
+                  <td colSpan={6}>
+                    <div className="grid" style={{ marginBottom: 8 }}>
                       <input
                         className="input"
-                        style={{ maxWidth: 180 }}
-                        placeholder="Add-on name"
-                        value={addonForm.name}
-                        onChange={(e) => setAddonForm({ ...addonForm, name: e.target.value })}
-                        required
+                        value={editForm.name}
+                        onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                        placeholder="Name"
                       />
                       <input
                         className="input"
-                        style={{ maxWidth: 110 }}
                         type="number"
-                        min="0"
+                        value={editForm.price}
+                        onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
                         placeholder="Price"
-                        value={addonForm.price}
-                        onChange={(e) => setAddonForm({ ...addonForm, price: e.target.value })}
-                        required
                       />
-                      <button type="submit" className="btn btn-primary btn-sm">
+                      <input
+                        className="input"
+                        value={editForm.description}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, description: e.target.value })
+                        }
+                        placeholder="Description"
+                      />
+                      <input
+                        className="input"
+                        value={editForm.imageUrl}
+                        onChange={(e) => setEditForm({ ...editForm, imageUrl: e.target.value })}
+                        placeholder="Image URL"
+                      />
+                    </div>
+                    <div className="row-gap">
+                      <button className="btn btn-primary btn-sm" onClick={() => saveEdit(item.id)}>
                         Save
                       </button>
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        onClick={() => setAddonForm({ menuItemId: null, name: "", price: "" })}
-                      >
+                      <button className="btn btn-sm" onClick={() => setEditingId(null)}>
                         Cancel
                       </button>
-                    </form>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
+                    </div>
+                  </td>
+                ) : (
+                  <>
+                    <td>
+                      <strong>{item.name}</strong>
+                      <div className="muted">{item.description}</div>
+                    </td>
+                    <td>{item.category?.name}</td>
+                    <td>
+                      <strong>₹{item.price}</strong>
+                    </td>
+                    <td>
+                      <div className="row-gap">
+                        {(item.addons || []).map((addon) => (
+                          <span
+                            key={addon.id}
+                            style={{
+                              fontSize: 12,
+                              padding: "2px 6px",
+                              background: "#f3f4f6",
+                              borderRadius: 4,
+                            }}
+                          >
+                            {addon.name} (+₹{addon.price}){" "}
+                            <button
+                              style={{
+                                border: "none",
+                                background: "transparent",
+                                color: "#b91c1c",
+                                cursor: "pointer",
+                                fontWeight: 700,
+                              }}
+                              onClick={() => handleDeleteAddon(addon.id)}
+                            >
+                              x
+                            </button>
+                          </span>
+                        ))}
+                        <button
+                          className="btn btn-sm"
+                          onClick={() => setAddonForm({ menuItemId: item.id, name: "", price: "" })}
+                        >
+                          + Add-on
+                        </button>
+                      </div>
+
+                      {addonForm.menuItemId === item.id && (
+                        <form
+                          onSubmit={(e) => handleAddAddon(e, item.id)}
+                          className="row-gap"
+                          style={{ marginTop: 6 }}
+                        >
+                          <input
+                            className="input"
+                            style={{ maxWidth: 140 }}
+                            placeholder="Add-on name"
+                            value={addonForm.name}
+                            onChange={(e) => setAddonForm({ ...addonForm, name: e.target.value })}
+                            required
+                          />
+                          <input
+                            className="input"
+                            style={{ maxWidth: 80 }}
+                            type="number"
+                            min="0"
+                            placeholder="Price"
+                            value={addonForm.price}
+                            onChange={(e) =>
+                              setAddonForm({ ...addonForm, price: e.target.value })
+                            }
+                            required
+                          />
+                          <button type="submit" className="btn btn-primary btn-sm">
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => setAddonForm({ menuItemId: null, name: "", price: "" })}
+                          >
+                            Cancel
+                          </button>
+                        </form>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`badge ${item.isAvailable ? "badge-veg" : "status-CANCELLED"}`}
+                      >
+                        {item.isAvailable ? "Available" : "Disabled"}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="row-gap">
+                        <button
+                          className="btn btn-sm"
+                          onClick={() => handleToggleAvailable(item)}
+                        >
+                          {item.isAvailable ? "Disable" : "Enable"}
+                        </button>
+                        <button className="btn btn-sm" onClick={() => startEdit(item)}>
+                          Edit
+                        </button>
+                        <button
+                          className="btn btn-sm btn-danger"
+                          onClick={() => handleDeleteItem(item.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

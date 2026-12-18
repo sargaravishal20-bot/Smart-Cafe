@@ -13,13 +13,11 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Filters
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [isVeg, setIsVeg] = useState("");
   const [sort, setSort] = useState("");
 
-  // Cart & modals
   const [selectedItem, setSelectedItem] = useState(null);
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -68,22 +66,21 @@ export default function MenuPage() {
 
   return (
     <div className="container">
-      <div className="row-between" style={{ marginBottom: 16, flexWrap: "wrap" }}>
+      <div className="row-between" style={{ marginBottom: 14, flexWrap: "wrap" }}>
         <div>
-          <h1 style={{ margin: 0 }}>Cafe Menu</h1>
-          <div className="muted">Ordering for Table {tableNumber}</div>
+          <h2 style={{ margin: 0 }}>Menu — Table {tableNumber}</h2>
+          <div className="muted">Browse items, select add-ons, and place your order</div>
         </div>
 
         <button className="btn btn-primary" onClick={() => setIsCartOpen(true)}>
-          Cart ({totalCartItems}) — Rs. {totalCartPrice}
+          Cart ({totalCartItems}) — ₹{totalCartPrice}
         </button>
       </div>
 
-      {/* Search, Filter & Sort */}
       <div className="filters-bar">
         <input
           className="input"
-          placeholder="Search coffee, snacks..."
+          placeholder="Search menu..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -102,13 +99,13 @@ export default function MenuPage() {
         </select>
 
         <select className="select" value={isVeg} onChange={(e) => setIsVeg(e.target.value)}>
-          <option value="">Veg & Non-Veg</option>
+          <option value="">All (Veg & Non-Veg)</option>
           <option value="true">Veg Only</option>
           <option value="false">Non-Veg Only</option>
         </select>
 
         <select className="select" value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="">Sort: Default</option>
+          <option value="">Sort by</option>
           <option value="price_asc">Price: Low to High</option>
           <option value="price_desc">Price: High to Low</option>
         </select>
@@ -118,7 +115,7 @@ export default function MenuPage() {
       {error && <div className="alert alert-error">{error}</div>}
 
       {!loading && !error && items.length === 0 && (
-        <div className="empty-state">No menu items match your filters.</div>
+        <div className="empty-state">No menu items found.</div>
       )}
 
       <div className="grid">
@@ -129,12 +126,12 @@ export default function MenuPage() {
             ) : (
               <div
                 style={{
-                  height: 170,
-                  background: "#ede6dc",
+                  height: 160,
+                  background: "#e5e7eb",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: "var(--muted)",
+                  color: "#6b7280",
                 }}
               >
                 No Image
@@ -146,38 +143,27 @@ export default function MenuPage() {
                 <span className={`badge ${item.isVeg ? "badge-veg" : "badge-nonveg"}`}>
                   {item.isVeg ? "Veg" : "Non-Veg"}
                 </span>
-                <span className="muted" style={{ fontSize: "0.8rem" }}>
-                  {item.category?.name}
-                </span>
+                <span className="muted">{item.category?.name}</span>
               </div>
 
-              <h3 style={{ margin: "2px 0" }}>{item.name}</h3>
-              <p className="muted" style={{ margin: 0, flex: 1 }}>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>{item.name}</div>
+              <div className="muted" style={{ flex: 1 }}>
                 {item.description}
-              </p>
+              </div>
 
-              <div className="row-between" style={{ marginTop: 8 }}>
-                <strong style={{ fontSize: "1.05rem" }}>Rs. {item.price}</strong>
+              <div className="row-between" style={{ marginTop: 6 }}>
+                <strong>₹{item.price}</strong>
                 <button
                   className="btn btn-primary btn-sm"
                   onClick={() => setSelectedItem(item)}
                 >
-                  {item.addons && item.addons.length > 0 ? "Customize & Add" : "Add"}
+                  {item.addons && item.addons.length > 0 ? "Customize" : "Add"}
                 </button>
               </div>
             </div>
           </div>
         ))}
       </div>
-
-      {totalCartItems > 0 && (
-        <button
-          className="btn btn-primary floating-cart-btn"
-          onClick={() => setIsCartOpen(true)}
-        >
-          View Cart ({totalCartItems}) — Rs. {totalCartPrice}
-        </button>
-      )}
 
       <ItemModal
         item={selectedItem}

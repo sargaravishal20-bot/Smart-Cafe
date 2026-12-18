@@ -39,7 +39,7 @@ export default function ItemModal({ item, onClose, onAddToCart }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <div className="row-between" style={{ marginBottom: 8 }}>
-          <h2 style={{ margin: 0 }}>{item.name}</h2>
+          <h3 style={{ margin: 0 }}>{item.name}</h3>
           <button className="btn btn-sm" onClick={onClose}>
             Close
           </button>
@@ -49,16 +49,16 @@ export default function ItemModal({ item, onClose, onAddToCart }) {
           {item.description}
         </p>
 
-        <div className="row-between" style={{ marginBottom: 14 }}>
+        <div className="row-between" style={{ marginBottom: 12 }}>
           <span className={`badge ${item.isVeg ? "badge-veg" : "badge-nonveg"}`}>
             {item.isVeg ? "Veg" : "Non-Veg"}
           </span>
-          <strong>Base Price: Rs. {item.price}</strong>
+          <strong>Base Price: ₹{item.price}</strong>
         </div>
 
         {availableAddons.length > 0 && (
           <div className="field">
-            <label>Optional Add-ons</label>
+            <label>Add-ons</label>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {availableAddons.map((addon) => (
                 <label
@@ -67,9 +67,9 @@ export default function ItemModal({ item, onClose, onAddToCart }) {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    padding: "8px 10px",
-                    border: "1px solid var(--border)",
-                    borderRadius: 8,
+                    padding: "7px 10px",
+                    border: "1px solid #d1d5db",
+                    borderRadius: 5,
                     cursor: "pointer",
                   }}
                 >
@@ -82,7 +82,7 @@ export default function ItemModal({ item, onClose, onAddToCart }) {
                     />
                     {addon.name}
                   </span>
-                  <span>+ Rs. {addon.price}</span>
+                  <span>+ ₹{addon.price}</span>
                 </label>
               ))}
             </div>
@@ -90,18 +90,18 @@ export default function ItemModal({ item, onClose, onAddToCart }) {
         )}
 
         <div className="field">
-          <label>Special Instructions (optional)</label>
+          <label>Special Instructions</label>
           <input
             className="input"
             type="text"
-            placeholder="e.g. less sugar, no ice, extra spicy"
+            placeholder="e.g. less sugar, no ice"
             value={specialNote}
             onChange={(e) => setSpecialNote(e.target.value)}
             maxLength={200}
           />
         </div>
 
-        <div className="row-between" style={{ marginTop: 16 }}>
+        <div className="row-between" style={{ marginTop: 14 }}>
           <div className="row-gap">
             <button
               className="btn btn-sm"
@@ -119,7 +119,7 @@ export default function ItemModal({ item, onClose, onAddToCart }) {
           </div>
 
           <button className="btn btn-primary" onClick={handleAdd}>
-            Add to Cart (Rs. {lineTotal})
+            Add to Cart (₹{lineTotal})
           </button>
         </div>
       </div>

@@ -88,7 +88,6 @@ export default function CartDrawer({
       });
 
       const order = response.data;
-      // Save accessToken so customer can revisit or refresh their order tracker
       localStorage.setItem(`order_token_${order.orderNumber}`, order.accessToken);
 
       setCart([]);
@@ -98,7 +97,6 @@ export default function CartDrawer({
       navigate(`/order/${order.orderNumber}?token=${order.accessToken}`);
     } catch (err) {
       if (err.code === "PRICE_CHANGED") {
-        // Sync cart items with latest backend prices and ask customer to confirm
         if (Array.isArray(err.preparedItems)) {
           setCart((prev) =>
             prev.map((cartItem, idx) => {
@@ -133,7 +131,7 @@ export default function CartDrawer({
     <div className="drawer-backdrop" onClick={onClose}>
       <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="row-between" style={{ marginBottom: 12 }}>
-          <h2 style={{ margin: 0 }}>Your Cart (Table {tableNumber})</h2>
+          <h3 style={{ margin: 0 }}>Cart (Table {tableNumber})</h3>
           <button className="btn btn-sm" onClick={onClose}>
             Close
           </button>
@@ -158,7 +156,7 @@ export default function CartDrawer({
           <div className="alert alert-warning">
             <div>{priceWarning.message}</div>
             <div>
-              <strong>Updated Total: Rs. {priceWarning.serverTotal}</strong>
+              <strong>Updated Total: ₹{priceWarning.serverTotal}</strong>
             </div>
             <button
               className="btn btn-sm btn-primary"
@@ -172,7 +170,7 @@ export default function CartDrawer({
         )}
 
         {cart.length === 0 ? (
-          <div className="empty-state">Your cart is empty. Add items from the menu.</div>
+          <div className="empty-state">Your cart is empty.</div>
         ) : (
           <>
             <div style={{ flex: 1, overflowY: "auto", marginBottom: 14 }}>
@@ -180,25 +178,25 @@ export default function CartDrawer({
                 <div
                   key={item.cartKey}
                   style={{
-                    borderBottom: "1px solid var(--border)",
+                    borderBottom: "1px solid #e5e7eb",
                     paddingBottom: 10,
                     marginBottom: 10,
                   }}
                 >
                   <div className="row-between">
                     <strong>{item.name}</strong>
-                    <strong>Rs. {item.unitTotal * item.quantity}</strong>
+                    <strong>₹{item.unitTotal * item.quantity}</strong>
                   </div>
 
                   {item.addons.length > 0 && (
-                    <div className="muted" style={{ fontSize: "0.82rem" }}>
-                      Add-ons: {item.addons.map((a) => `${a.name} (+Rs.${a.price})`).join(", ")}
+                    <div className="muted">
+                      Add-ons: {item.addons.map((a) => `${a.name} (+₹${a.price})`).join(", ")}
                     </div>
                   )}
 
                   <input
                     className="input"
-                    style={{ marginTop: 6, padding: "5px 8px", fontSize: "0.84rem" }}
+                    style={{ marginTop: 6, padding: "5px 8px", fontSize: 12.5 }}
                     placeholder="Special instruction (e.g. less sugar)"
                     value={item.specialNote}
                     onChange={(e) => updateNote(item.cartKey, e.target.value)}
@@ -231,19 +229,14 @@ export default function CartDrawer({
               ))}
             </div>
 
-            <div
-              style={{
-                borderTop: "1px solid var(--border)",
-                paddingTop: 12,
-              }}
-            >
-              <div className="row-between" style={{ marginBottom: 12 }}>
-                <span>Subtotal / Final Total</span>
-                <strong style={{ fontSize: "1.15rem" }}>Rs. {subtotal}</strong>
+            <div style={{ borderTop: "1px solid #d1d5db", paddingTop: 12 }}>
+              <div className="row-between" style={{ marginBottom: 10 }}>
+                <span>Total Amount</span>
+                <strong style={{ fontSize: 16 }}>₹{subtotal}</strong>
               </div>
 
               <div className="field">
-                <label>Your Name</label>
+                <label>Name</label>
                 <input
                   className="input"
                   placeholder="Enter your name"
@@ -268,7 +261,7 @@ export default function CartDrawer({
                 disabled={submitting}
                 onClick={() => handleCheckout(false)}
               >
-                {submitting ? "Placing Order..." : `Place Order (Rs. ${subtotal})`}
+                {submitting ? "Placing Order..." : `Place Order (₹${subtotal})`}
               </button>
             </div>
           </>

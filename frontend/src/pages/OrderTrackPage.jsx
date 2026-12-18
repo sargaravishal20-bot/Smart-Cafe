@@ -3,11 +3,11 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { fetchOrder, getApiBaseUrl } from "../api/api";
 
 const STATUS_MESSAGES = {
-  PENDING: "Order placed! Waiting for kitchen staff to accept.",
-  PREPARING: "Kitchen has accepted your order and is preparing it.",
-  READY: "Your order is ready! It will be served to your table shortly.",
-  COMPLETED: "Order completed. Thank you for visiting Smart Cafe!",
-  CANCELLED: "This order was cancelled by the staff.",
+  PENDING: "Order received. Waiting for kitchen staff to accept.",
+  PREPARING: "Kitchen accepted your order and is preparing it.",
+  READY: "Your order is ready to be served.",
+  COMPLETED: "Order completed. Thank you!",
+  CANCELLED: "This order was cancelled by staff.",
 };
 
 export default function OrderTrackPage() {
@@ -23,7 +23,7 @@ export default function OrderTrackPage() {
 
   useEffect(() => {
     if (!token) {
-      setError("Missing order access token. Please open this page from your order confirmation.");
+      setError("Missing order access token.");
       setLoading(false);
       return;
     }
@@ -33,7 +33,6 @@ export default function OrderTrackPage() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
 
-    // Subscribe to real-time SSE updates for this order
     const streamUrl = `${getApiBaseUrl()}/api/orders/${encodeURIComponent(
       orderNumber
     )}/stream?token=${encodeURIComponent(token)}`;
@@ -60,7 +59,7 @@ export default function OrderTrackPage() {
   if (loading) {
     return (
       <div className="container">
-        <div className="card">Loading order status...</div>
+        <div className="card">Loading order...</div>
       </div>
     );
   }
@@ -77,68 +76,66 @@ export default function OrderTrackPage() {
   }
 
   return (
-    <div className="container" style={{ maxWidth: 680 }}>
+    <div className="container" style={{ maxWidth: 640 }}>
       <div className="card">
-        <div className="row-between" style={{ marginBottom: 12 }}>
+        <div className="row-between" style={{ marginBottom: 10 }}>
           <div>
-            <h1 style={{ margin: 0 }}>{order.orderNumber}</h1>
+            <h2 style={{ margin: 0 }}>{order.orderNumber}</h2>
             <div className="muted">
-              Table {order.tableNumber} • {order.customerName} ({order.customerPhone})
+              Table {order.tableNumber} | {order.customerName} ({order.customerPhone})
             </div>
           </div>
-          <span className={`badge status-${order.status}`} style={{ fontSize: "0.9rem" }}>
+          <span className={`badge status-${order.status}`} style={{ fontSize: 13 }}>
             {order.status}
           </span>
         </div>
 
-        <div className="alert alert-success" style={{ marginBottom: 16 }}>
+        <div className="alert alert-success">
           <div>{STATUS_MESSAGES[order.status]}</div>
-          <div className="muted" style={{ fontSize: "0.8rem", marginTop: 4 }}>
-            Live Updates: {liveConnected ? "Connected (Real-time)" : "Reconnecting..."}
+          <div className="muted" style={{ marginTop: 4 }}>
+            Live Status: {liveConnected ? "Connected" : "Connecting..."}
           </div>
         </div>
 
-        <h3 style={{ marginBottom: 8 }}>Order Summary</h3>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <h4 style={{ marginBottom: 8 }}>Order Items</h4>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {order.items.map((item) => (
             <div
               key={item.id}
               style={{
-                borderBottom: "1px solid var(--border)",
+                borderBottom: "1px solid #e5e7eb",
                 paddingBottom: 8,
               }}
             >
               <div className="row-between">
-                <strong>
-                  {item.quantity}x {item.itemName} (Rs. {item.unitPrice})
-                </strong>
-                <strong>Rs. {item.lineTotal}</strong>
+                <span>
+                  <strong>
+                    {item.quantity}x {item.itemName}
+                  </strong>{" "}
+                  <span className="muted">(₹{item.unitPrice})</span>
+                </span>
+                <strong>₹{item.lineTotal}</strong>
               </div>
 
               {item.addons.length > 0 && (
-                <div className="muted" style={{ fontSize: "0.84rem" }}>
-                  Add-ons:{" "}
-                  {item.addons.map((a) => `${a.addonName} (+Rs. ${a.addonPrice})`).join(", ")}
+                <div className="muted">
+                  Add-ons: {item.addons.map((a) => `${a.addonName} (+₹${a.addonPrice})`).join(", ")}
                 </div>
               )}
 
-              {item.specialNote && (
-                <div className="muted" style={{ fontSize: "0.84rem" }}>
-                  Note: &quot;{item.specialNote}&quot;
-                </div>
-              )}
+              {item.specialNote && <div className="muted">Note: {item.specialNote}</div>}
             </div>
           ))}
         </div>
 
-        <div className="row-between" style={{ marginTop: 16, fontSize: "1.15rem" }}>
-          <strong>Final Total Paid</strong>
-          <strong>Rs. {order.totalAmount}</strong>
+        <div className="row-between" style={{ marginTop: 14, fontSize: 16 }}>
+          <strong>Total</strong>
+          <strong>₹{order.totalAmount}</strong>
         </div>
 
-        <div style={{ marginTop: 20 }}>
-          <Link to={`/menu?table=${order.tableNumber}`} className="btn">
-            Order More Items
+        <div style={{ marginTop: 16 }}>
+          <Link to={`/menu?table=${order.tableNumber}`} className="btn btn-sm">
+            Back to Menu
           </Link>
         </div>
       </div>
