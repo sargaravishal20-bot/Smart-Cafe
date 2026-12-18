@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CafeTable {
+  id          Int      @id @default(autoincrement())
+  tableNumber String   @unique
+  label       String
+  orders      Order[]
+  createdAt   DateTime @default(now())
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  sortOrder Int        @default(0)
+  items     MenuItem[]
+  createdAt DateTime   @default(now())
+}
+
+model MenuItem {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String
+  price       Float
+  imageUrl    String      @default("")
+  isVeg       Boolean     @default(true)
+  isAvailable Boolean     @default(true)
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  addons      Addon[]
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Addon {
+  id              Int              @id @default(autoincrement())
+  name            String
+  price           Float
+  isAvailable     Boolean          @default(true)
+  menuItemId      Int
+  menuItem        MenuItem         @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  orderItemAddons OrderItemAddon[]
+}
+
+model Order {
+  id             Int         @id @default(autoincrement())
+  orderNumber    String      @unique
+  accessToken    String
+  idempotencyKey String?     @unique
+  tableNumber    String
+  tableId        Int?
+  table          CafeTable?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  customerName   String
+  customerPhone  String
+  status         String      @default("PENDING") // PENDING | PREPARING | READY | COMPLETED | CANCELLED
+  subtotal       Float
+  totalAmount    Float
+  version        Int         @default(1) // Used to catch conflicting updates from two staff screens
+  items          OrderItem[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model OrderItem {
+  id          Int              @id @default(autoincrement())
+  orderId     Int
+  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId  Int?
+  menuItem    MenuItem?        @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  itemName    String           // Saved at order time so menu renames do not alter past orders
+  unitPrice   Float            // Saved at order time so price edits do not alter past orders
+  quantity    Int
+  specialNote String           @default("")
+  lineTotal   Float
+  addons      OrderItemAddon[]
+}
+
+model OrderItemAddon {
+  id          Int       @id @default(autoincrement())
+  orderItemId Int
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  addonId     Int?
+  addon       Addon?    @relation(fields: [addonId], references: [id], onDelete: SetNull)
+  addonName   String    // Snapshot of add-on name
+  addonPrice  Float     // Snapshot of add-on price
+}

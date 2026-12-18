@@ -1,0 +1,279 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { createOrder } from "../api/api";
+
+export default function CartDrawer({
+  isOpen,
+  onClose,
+  tableNumber,
+  cart,
+  setCart,
+  idempotencyKey,
+  resetIdempotencyKey,
+  onRefreshMenu,
+}) {
+  const navigate = useNavigate();
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [priceWarning, setPriceWarning] = useState(null);
+  const [unavailableNames, setUnavailableNames] = useState([]);
+
+  if (!isOpen) return null;
+
+  const subtotal = cart.reduce((sum, item) => sum + item.unitTotal * item.quantity, 0);
+
+  function updateQuantity(cartKey, delta) {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.cartKey === cartKey ? { ...item, quantity: item.quantity + delta } : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+    setPriceWarning(null);
+  }
+
+  function updateNote(cartKey, specialNote) {
+    setCart((prev) =>
+      prev.map((item) => (item.cartKey === cartKey ? { ...item, specialNote } : item))
+    );
+  }
+
+  function removeUnavailableItems() {
+    setCart((prev) =>
+      prev.filter(
+        (item) =>
+          !unavailableNames.some((u) => u.toLowerCase().includes(item.name.toLowerCase()))
+      )
+    );
+    setUnavailableNames([]);
+    setErrorMsg("");
+    onRefreshMenu();
+  }
+
+  async function handleCheckout(confirmPriceChange = false) {
+    setErrorMsg("");
+
+    if (cart.length === 0) {
+      setErrorMsg("Your cart is empty.");
+      return;
+    }
+    if (customerName.trim().length < 2) {
+      setErrorMsg("Please enter your name (at least 2 characters).");
+      return;
+    }
+    const phoneDigits = customerPhone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      setErrorMsg("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const response = await createOrder({
+        tableNumber,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        idempotencyKey,
+        expectedTotal: subtotal,
+        confirmPriceChange,
+        items: cart.map((item) => ({
+          menuItemId: item.menuItemId,
+          quantity: item.quantity,
+          addonIds: item.addonIds,
+          specialNote: item.specialNote,
+        })),
+      });
+
+      const order = response.data;
+      // Save accessToken so customer can revisit or refresh their order tracker
+      localStorage.setItem(`order_token_${order.orderNumber}`, order.accessToken);
+
+      setCart([]);
+      setPriceWarning(null);
+      resetIdempotencyKey();
+      onClose();
+      navigate(`/order/${order.orderNumber}?token=${order.accessToken}`);
+    } catch (err) {
+      if (err.code === "PRICE_CHANGED") {
+        // Sync cart items with latest backend prices and ask customer to confirm
+        if (Array.isArray(err.preparedItems)) {
+          setCart((prev) =>
+            prev.map((cartItem, idx) => {
+              const latest = err.preparedItems[idx];
+              if (!latest) return cartItem;
+              return {
+                ...cartItem,
+                basePrice: latest.unitPrice,
+                unitTotal: latest.lineTotal / latest.quantity,
+              };
+            })
+          );
+        }
+        setPriceWarning({
+          message: err.message,
+          serverTotal: err.serverTotal,
+        });
+        onRefreshMenu();
+      } else if (err.code === "ITEM_UNAVAILABLE") {
+        setUnavailableNames(err.unavailableItems || []);
+        setErrorMsg(err.message);
+        onRefreshMenu();
+      } else {
+        setErrorMsg(err.message || "Failed to place order.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="drawer-backdrop" onClick={onClose}>
+      <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="row-between" style={{ marginBottom: 12 }}>
+          <h2 style={{ margin: 0 }}>Your Cart (Table {tableNumber})</h2>
+          <button className="btn btn-sm" onClick={onClose}>
+            Close
+          </button>
+        </div>
+
+        {errorMsg && (
+          <div className="alert alert-error">
+            <div>{errorMsg}</div>
+            {unavailableNames.length > 0 && (
+              <button
+                className="btn btn-sm btn-danger"
+                style={{ marginTop: 8 }}
+                onClick={removeUnavailableItems}
+              >
+                Remove Unavailable Items
+              </button>
+            )}
+          </div>
+        )}
+
+        {priceWarning && (
+          <div className="alert alert-warning">
+            <div>{priceWarning.message}</div>
+            <div>
+              <strong>Updated Total: Rs. {priceWarning.serverTotal}</strong>
+            </div>
+            <button
+              className="btn btn-sm btn-primary"
+              style={{ marginTop: 8 }}
+              disabled={submitting}
+              onClick={() => handleCheckout(true)}
+            >
+              Confirm Updated Price & Place Order
+            </button>
+          </div>
+        )}
+
+        {cart.length === 0 ? (
+          <div className="empty-state">Your cart is empty. Add items from the menu.</div>
+        ) : (
+          <>
+            <div style={{ flex: 1, overflowY: "auto", marginBottom: 14 }}>
+              {cart.map((item) => (
+                <div
+                  key={item.cartKey}
+                  style={{
+                    borderBottom: "1px solid var(--border)",
+                    paddingBottom: 10,
+                    marginBottom: 10,
+                  }}
+                >
+                  <div className="row-between">
+                    <strong>{item.name}</strong>
+                    <strong>Rs. {item.unitTotal * item.quantity}</strong>
+                  </div>
+
+                  {item.addons.length > 0 && (
+                    <div className="muted" style={{ fontSize: "0.82rem" }}>
+                      Add-ons: {item.addons.map((a) => `${a.name} (+Rs.${a.price})`).join(", ")}
+                    </div>
+                  )}
+
+                  <input
+                    className="input"
+                    style={{ marginTop: 6, padding: "5px 8px", fontSize: "0.84rem" }}
+                    placeholder="Special instruction (e.g. less sugar)"
+                    value={item.specialNote}
+                    onChange={(e) => updateNote(item.cartKey, e.target.value)}
+                  />
+
+                  <div className="row-between" style={{ marginTop: 8 }}>
+                    <div className="row-gap">
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => updateQuantity(item.cartKey, -1)}
+                      >
+                        -
+                      </button>
+                      <span>{item.quantity}</span>
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => updateQuantity(item.cartKey, 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      className="btn btn-sm btn-danger"
+                      onClick={() => updateQuantity(item.cartKey, -item.quantity)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div
+              style={{
+                borderTop: "1px solid var(--border)",
+                paddingTop: 12,
+              }}
+            >
+              <div className="row-between" style={{ marginBottom: 12 }}>
+                <span>Subtotal / Final Total</span>
+                <strong style={{ fontSize: "1.15rem" }}>Rs. {subtotal}</strong>
+              </div>
+
+              <div className="field">
+                <label>Your Name</label>
+                <input
+                  className="input"
+                  placeholder="Enter your name"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label>Phone Number</label>
+                <input
+                  className="input"
+                  placeholder="10-digit mobile number"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                />
+              </div>
+
+              <button
+                className="btn btn-primary"
+                style={{ width: "100%" }}
+                disabled={submitting}
+                onClick={() => handleCheckout(false)}
+              >
+                {submitting ? "Placing Order..." : `Place Order (Rs. ${subtotal})`}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
