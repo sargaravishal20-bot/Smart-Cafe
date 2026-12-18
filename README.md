@@ -2,6 +2,12 @@
 
 A full-stack café ordering application where customers scan a table QR code to browse the menu, customize items with add-ons and notes, and place orders without logging in—while kitchen staff receive orders and update preparation statuses in real time.
 
+## Live URLs
+- **Frontend (Vercel)**: https://smart-cafe-rho.vercel.app
+- **Backend API (Render)**: https://smart-cafe-backend-i722.onrender.com
+- **Swagger API Docs**: https://smart-cafe-backend-i722.onrender.com/api/docs
+- **GitHub Repository**: https://github.com/sargaravishal20-bot/Smart-Cafe
+
 ## Tech Stack
 - **Frontend**: React 18, React Router, Vite, `qrcode.react`
 - **Backend**: Node.js, Express.js, Server-Sent Events (SSE), Swagger (`swagger-ui-express`)
