@@ -66,37 +66,48 @@ export default function MenuPage() {
 
   return (
     <div className="container">
-      <div className="row-between" style={{ marginBottom: 14, flexWrap: "wrap" }}>
+      {/* Artisanal Coffee House Table Banner */}
+      <div className="table-banner animate-in">
         <div>
-          <h2 style={{ margin: 0 }}>Cafe Menu</h2>
-          <div className="muted">Ordering for Table {tableNumber}</div>
+          <span className="table-pill">Table {tableNumber} • QR Dine-In</span>
+          <h2 style={{ margin: "2px 0 4px", fontSize: 22 }}>Freshly Brewed & Made to Order</h2>
+          <div style={{ fontSize: 13, color: "#d4e9e2" }}>
+            Customize your drink or snack and order directly to Table {tableNumber}.
+          </div>
         </div>
 
         <button className="btn btn-primary" onClick={() => setIsCartOpen(true)}>
-          Cart ({totalCartItems}) — ₹{totalCartPrice}
+          View Cart ({totalCartItems}) • ₹{totalCartPrice}
         </button>
       </div>
 
+      {/* Category Pill Tabs */}
+      <div className="category-pills">
+        <button
+          className={`pill-btn ${categoryId === "" ? "active" : ""}`}
+          onClick={() => setCategoryId("")}
+        >
+          All Items
+        </button>
+        {categories.map((cat) => (
+          <button
+            key={cat.id}
+            className={`pill-btn ${String(categoryId) === String(cat.id) ? "active" : ""}`}
+            onClick={() => setCategoryId(String(cat.id))}
+          >
+            {cat.name}
+          </button>
+        ))}
+      </div>
+
+      {/* Search, Veg/Non-Veg & Price Sort */}
       <div className="filters-bar">
         <input
           className="input"
-          placeholder="Search coffee, sandwiches..."
+          placeholder="Search Cold Coffee, Sandwich, Brownie..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-
-        <select
-          className="select"
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
-        >
-          <option value="">All Categories</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
 
         <select className="select" value={isVeg} onChange={(e) => setIsVeg(e.target.value)}>
           <option value="">Veg & Non-Veg</option>
@@ -111,7 +122,22 @@ export default function MenuPage() {
         </select>
       </div>
 
-      {loading && <div className="card">Loading menu...</div>}
+      {/* Loading Skeletons */}
+      {loading && (
+        <div className="grid">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="card menu-card">
+              <div className="skeleton" style={{ height: 180, borderRadius: 0 }} />
+              <div className="menu-card-body">
+                <div className="skeleton" style={{ height: 14, width: "40%" }} />
+                <div className="skeleton" style={{ height: 20, width: "75%" }} />
+                <div className="skeleton" style={{ height: 14, width: "90%" }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {error && <div className="alert alert-error">{error}</div>}
 
       {!loading && !error && items.length === 0 && (
@@ -119,55 +145,70 @@ export default function MenuPage() {
       )}
 
       <div className="grid">
-        {items.map((item) => (
-          <div key={item.id} className="card menu-card">
-            <div className="menu-img-wrap">
-              {item.imageUrl ? (
-                <img src={item.imageUrl} alt={item.name} />
-              ) : (
-                <div
-                  style={{
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "#64748b",
-                  }}
-                >
-                  No Image
-                </div>
-              )}
-            </div>
+        {!loading &&
+          items.map((item, idx) => (
+            <div
+              key={item.id}
+              className="card menu-card animate-in"
+              style={{ animationDelay: `${Math.min(idx * 45, 300)}ms` }}
+            >
+              <div className="menu-img-wrap">
+                {item.imageUrl ? (
+                  <img src={item.imageUrl} alt={item.name} />
+                ) : (
+                  <div
+                    style={{
+                      height: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "var(--muted)",
+                    }}
+                  >
+                    No Image
+                  </div>
+                )}
+              </div>
 
-            <div className="menu-card-body">
-              <div className="row-between">
-                <span className="diet-mark">
-                  <span className={`diet-box ${item.isVeg ? "" : "nonveg"}`}>
-                    <span className="diet-dot" />
+              <div className="menu-card-body">
+                <div className="row-between">
+                  <span className="diet-mark">
+                    <span className={`diet-box ${item.isVeg ? "" : "nonveg"}`}>
+                      <span className="diet-dot" />
+                    </span>
+                    {item.isVeg ? "Veg" : "Non-Veg"}
                   </span>
-                  {item.isVeg ? "Veg" : "Non-Veg"}
-                </span>
-                <span className="muted">{item.category?.name}</span>
-              </div>
+                  <span className="muted">{item.category?.name}</span>
+                </div>
 
-              <div style={{ fontWeight: 700, fontSize: 15.5 }}>{item.name}</div>
-              <div className="muted" style={{ flex: 1 }}>
-                {item.description}
-              </div>
+                <div style={{ fontWeight: 700, fontSize: 16 }}>{item.name}</div>
+                <div className="muted" style={{ flex: 1 }}>
+                  {item.description}
+                </div>
 
-              <div className="row-between" style={{ marginTop: 8 }}>
-                <strong style={{ fontSize: 16 }}>₹{item.price}</strong>
-                <button
-                  className="btn btn-primary btn-sm"
-                  onClick={() => setSelectedItem(item)}
-                >
-                  {item.addons && item.addons.length > 0 ? "Customize +" : "Add +"}
-                </button>
+                <div className="row-between" style={{ marginTop: 8 }}>
+                  <strong style={{ fontSize: 16 }}>₹{item.price}</strong>
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setSelectedItem(item)}
+                  >
+                    {item.addons && item.addons.length > 0 ? "Customize +" : "Add +"}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
+
+      {totalCartItems > 0 && (
+        <div className="bottom-cart-bar" onClick={() => setIsCartOpen(true)}>
+          <span>
+            <strong>{totalCartItems}</strong> {totalCartItems === 1 ? "item" : "items"} in cart •{" "}
+            <strong>₹{totalCartPrice}</strong>
+          </span>
+          <strong style={{ color: "var(--mint)" }}>View Cart →</strong>
+        </div>
+      )}
 
       <ItemModal
         item={selectedItem}

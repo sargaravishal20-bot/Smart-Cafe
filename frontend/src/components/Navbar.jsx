@@ -5,6 +5,7 @@ export default function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <NavLink to="/" className="brand">
+          <span className="brand-dot" />
           Smart Cafe
         </NavLink>
         <nav className="nav-links">

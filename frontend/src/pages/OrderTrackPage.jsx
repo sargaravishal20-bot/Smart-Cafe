@@ -5,11 +5,11 @@ import { fetchOrder, getApiBaseUrl } from "../api/api";
 const STEPS = ["PENDING", "PREPARING", "READY", "COMPLETED"];
 
 const STATUS_MESSAGES = {
-  PENDING: "Order received. Waiting for kitchen staff to accept.",
-  PREPARING: "Kitchen accepted your order and is preparing it now.",
-  READY: "Your order is ready! It will reach your table shortly.",
-  COMPLETED: "Order completed. Enjoy your meal!",
-  CANCELLED: "This order was cancelled by staff.",
+  PENDING: "Order received! Waiting for kitchen staff to accept.",
+  PREPARING: "Our barista/kitchen is preparing your order right now.",
+  READY: "Your order is ready! It will arrive at your table shortly.",
+  COMPLETED: "Order completed. Thank you for visiting Smart Cafe!",
+  CANCELLED: "This order was cancelled by the staff.",
 };
 
 export default function OrderTrackPage() {
@@ -81,7 +81,7 @@ export default function OrderTrackPage() {
 
   return (
     <div className="container" style={{ maxWidth: 660 }}>
-      <div className="card">
+      <div className="card animate-in">
         <div className="row-between" style={{ marginBottom: 10 }}>
           <div>
             <h2 style={{ margin: 0 }}>{order.orderNumber}</h2>
@@ -114,8 +114,9 @@ export default function OrderTrackPage() {
 
         <div className={`alert ${order.status === "CANCELLED" ? "alert-error" : "alert-success"}`}>
           <div>{STATUS_MESSAGES[order.status]}</div>
-          <div className="muted" style={{ marginTop: 4 }}>
-            Live Updates: {liveConnected ? "Connected" : "Reconnecting..."}
+          <div className="live-indicator" style={{ marginTop: 6 }}>
+            <span className={`live-dot ${liveConnected ? "" : "offline"}`} />
+            {liveConnected ? "Live updates active" : "Reconnecting..."}
           </div>
         </div>
 
@@ -125,7 +126,7 @@ export default function OrderTrackPage() {
             <div
               key={item.id}
               style={{
-                borderBottom: "1px solid #f1f5f9",
+                borderBottom: "1px solid #f0f2f0",
                 paddingBottom: 8,
               }}
             >
@@ -156,7 +157,7 @@ export default function OrderTrackPage() {
         </div>
 
         <div style={{ marginTop: 16 }}>
-          <Link to={`/menu?table=${order.tableNumber}`} className="btn btn-sm">
+          <Link to={`/menu?table=${order.tableNumber}`} className="btn btn-dark btn-sm">
             Order More Items
           </Link>
         </div>

@@ -17,10 +17,13 @@ export default function HomePage() {
 
   return (
     <div className="container">
-      <div style={{ marginBottom: 18 }}>
-        <h2 style={{ margin: 0 }}>Cafe Tables</h2>
-        <div className="muted">
-          Scan a table QR code on mobile or click Open Menu to test ordering for that table.
+      <div className="table-banner animate-in">
+        <div>
+          <span className="table-pill">Smart Cafe • QR Table Ordering</span>
+          <h2 style={{ margin: "2px 0 4px", fontSize: 22 }}>Select a Cafe Table</h2>
+          <div style={{ fontSize: 13, color: "#d4e9e2" }}>
+            Scan any table QR code on your phone or click Open Menu below.
+          </div>
         </div>
       </div>
 
@@ -32,26 +35,30 @@ export default function HomePage() {
       )}
 
       <div className="grid">
-        {tables.map((table) => {
+        {tables.map((table, idx) => {
           const tableUrl = `${window.location.origin}/menu?table=${table.tableNumber}`;
           return (
-            <div key={table.id} className="card" style={{ textAlign: "center" }}>
-              <div className="row-between" style={{ marginBottom: 10 }}>
-                <span className="badge status-PREPARING">{table.tableNumber}</span>
+            <div
+              key={table.id}
+              className="card animate-in"
+              style={{ textAlign: "center", animationDelay: `${idx * 45}ms` }}
+            >
+              <div className="row-between" style={{ marginBottom: 12 }}>
+                <span className="badge badge-veg">{table.tableNumber}</span>
                 <span className="muted">{table.label}</span>
               </div>
 
               <div
                 style={{
                   display: "inline-block",
-                  padding: 10,
-                  borderRadius: 8,
-                  border: "1px solid #e2e8f0",
+                  padding: 12,
+                  borderRadius: 10,
+                  border: "1px solid var(--border)",
                   background: "#ffffff",
-                  marginBottom: 12,
+                  marginBottom: 14,
                 }}
               >
-                <QRCodeSVG value={tableUrl} size={135} />
+                <QRCodeSVG value={tableUrl} size={135} fgColor="#1e3932" />
               </div>
 
               <div>

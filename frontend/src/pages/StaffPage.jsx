@@ -97,8 +97,9 @@ export default function StaffPage() {
       <div className="row-between" style={{ marginBottom: 14, flexWrap: "wrap" }}>
         <div>
           <h2 style={{ margin: 0 }}>Staff Kitchen Dashboard</h2>
-          <div className="muted">
-            Live Stream: {liveConnected ? "Connected" : "Reconnecting..."}
+          <div className="live-indicator">
+            <span className={`live-dot ${liveConnected ? "" : "offline"}`} />
+            {liveConnected ? "Live Stream Connected" : "Reconnecting..."}
           </div>
         </div>
 
@@ -110,7 +111,7 @@ export default function StaffPage() {
             onChange={(e) => setStaffKeyInput(e.target.value)}
             placeholder="Staff key"
           />
-          <button type="submit" className="btn btn-sm">
+          <button type="submit" className="btn btn-dark btn-sm">
             Connect
           </button>
         </form>
@@ -119,20 +120,20 @@ export default function StaffPage() {
       <div className="stats-row">
         <div className="card">
           <div className="muted">Active Queue</div>
-          <strong style={{ fontSize: 22 }}>{activeCount}</strong>
+          <strong style={{ fontSize: 22, color: "var(--forest)" }}>{activeCount}</strong>
         </div>
         <div className="card">
           <div className="muted">Completed</div>
-          <strong style={{ fontSize: 22 }}>{completedCount}</strong>
+          <strong style={{ fontSize: 22, color: "var(--emerald)" }}>{completedCount}</strong>
         </div>
         <div className="card">
           <div className="muted">Total Revenue</div>
-          <strong style={{ fontSize: 22 }}>₹{totalRevenue}</strong>
+          <strong style={{ fontSize: 22, color: "var(--forest)" }}>₹{totalRevenue}</strong>
         </div>
       </div>
 
       {notice && (
-        <div className="alert alert-success row-between">
+        <div className="alert alert-success row-between animate-in">
           <span>{notice}</span>
           <button className="btn btn-sm" onClick={() => setNotice("")}>
             Dismiss
@@ -142,11 +143,11 @@ export default function StaffPage() {
 
       {error && <div className="alert alert-error">{error}</div>}
 
-      <div className="row-gap" style={{ marginBottom: 16 }}>
+      <div className="category-pills">
         {STATUS_FILTERS.map((st) => (
           <button
             key={st}
-            className={`btn btn-sm ${statusFilter === st ? "btn-primary" : ""}`}
+            className={`pill-btn ${statusFilter === st ? "active" : ""}`}
             onClick={() => setStatusFilter(st)}
           >
             {st} ({st === "ALL" ? orders.length : orders.filter((o) => o.status === st).length})
@@ -162,7 +163,7 @@ export default function StaffPage() {
 
       <div className="grid">
         {visibleOrders.map((order) => (
-          <div key={order.id} className={`card ticket-${order.status}`}>
+          <div key={order.id} className={`card ticket-${order.status} animate-in`}>
             <div className="row-between" style={{ marginBottom: 8 }}>
               <div>
                 <strong>{order.orderNumber}</strong>
@@ -182,8 +183,8 @@ export default function StaffPage() {
 
             <div
               style={{
-                borderTop: "1px solid #f1f5f9",
-                borderBottom: "1px solid #f1f5f9",
+                borderTop: "1px solid #f0f2f0",
+                borderBottom: "1px solid #f0f2f0",
                 padding: "8px 0",
                 margin: "8px 0",
               }}
@@ -200,7 +201,7 @@ export default function StaffPage() {
                     <div className="muted">+ {item.addons.map((a) => a.addonName).join(", ")}</div>
                   )}
                   {item.specialNote && (
-                    <div style={{ fontSize: 12, color: "#c2410c", fontWeight: 500 }}>
+                    <div style={{ fontSize: 12, color: "#b45309", fontWeight: 600 }}>
                       Note: {item.specialNote}
                     </div>
                   )}
@@ -208,7 +209,7 @@ export default function StaffPage() {
               ))}
             </div>
 
-            <div className="row-between" style={{ marginBottom: 10 }}>
+            <div className="row-between" style={{ marginBottom: 12 }}>
               <span className="muted">Order Total</span>
               <strong>₹{order.totalAmount}</strong>
             </div>
@@ -250,7 +251,7 @@ export default function StaffPage() {
 
               {order.status === "READY" && (
                 <button
-                  className="btn btn-primary btn-sm"
+                  className="btn btn-dark btn-sm"
                   onClick={() => handleStatusChange(order, "COMPLETED")}
                 >
                   Mark Completed
