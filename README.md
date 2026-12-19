@@ -19,7 +19,6 @@ smart-cafe/
 ├── backend/          # Express REST API, Prisma schema, seed script, unit tests
 ├── frontend/         # React customer menu, table QRs, staff dashboard, menu admin
 ├── DECISIONS.md      # Technical decisions & edge-case handling
-├── INTERVIEW_GUIDE.md# Simple line-by-line guide to all connections & flows
 └── README.md
 ```
 
