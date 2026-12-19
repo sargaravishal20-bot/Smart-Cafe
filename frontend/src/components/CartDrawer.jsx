@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createOrder } from "../api/api";
 
@@ -6,6 +6,7 @@ export default function CartDrawer({
   isOpen,
   onClose,
   tableNumber,
+  initialTableCode = "",
   cart,
   setCart,
   idempotencyKey,
@@ -15,10 +16,17 @@ export default function CartDrawer({
   const navigate = useNavigate();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [tableCode, setTableCode] = useState(initialTableCode);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [priceWarning, setPriceWarning] = useState(null);
   const [unavailableNames, setUnavailableNames] = useState([]);
+
+  useEffect(() => {
+    if (initialTableCode) {
+      setTableCode(initialTableCode);
+    }
+  }, [initialTableCode]);
 
   if (!isOpen) return null;
 
@@ -79,11 +87,16 @@ export default function CartDrawer({
       setErrorMsg("Please enter a valid 10-digit mobile number.");
       return;
     }
+    if (!/^\d{4}$/.test(tableCode.trim())) {
+      setErrorMsg("Please enter the 4-digit Table Code shown on your table QR card.");
+      return;
+    }
 
     setSubmitting(true);
     try {
       const response = await createOrder({
         tableNumber,
+        tableCode: tableCode.trim(),
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
         idempotencyKey,
@@ -262,6 +275,17 @@ export default function CartDrawer({
                   placeholder="10-digit mobile number"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label>4-Digit Table Code (printed on Table {tableNumber} QR)</label>
+                <input
+                  className="input"
+                  maxLength={4}
+                  placeholder="e.g. 4109"
+                  value={tableCode}
+                  onChange={(e) => setTableCode(e.target.value)}
                 />
               </div>
 

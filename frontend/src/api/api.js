@@ -54,6 +54,11 @@ async function request(path, options = {}) {
 
 // Public endpoints
 export const fetchTables = () => request("/api/tables");
+export const rotateTableCode = (tableNumber) =>
+  request(`/api/tables/${encodeURIComponent(tableNumber)}/rotate-code`, {
+    method: "POST",
+    staffAuth: true,
+  });
 export const fetchCategories = () => request("/api/categories");
 
 export const fetchMenu = (params = {}) => {

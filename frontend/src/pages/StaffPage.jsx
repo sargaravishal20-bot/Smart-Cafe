@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import {
   fetchAllOrders,
+  fetchTables,
   getApiBaseUrl,
   getStaffKey,
+  rotateTableCode,
   updateOrderStatus,
 } from "../api/api";
 import StaffGate from "../components/StaffGate";
@@ -19,6 +21,7 @@ function formatElapsed(createdAt, nowMs) {
 
 function StaffDashboardContent() {
   const [orders, setOrders] = useState([]);
+  const [tables, setTables] = useState([]);
   const [viewMode, setViewMode] = useState("BOARD"); // BOARD | HISTORY
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -35,10 +38,24 @@ function StaffDashboardContent() {
   function loadOrders() {
     setLoading(true);
     setError("");
-    fetchAllOrders("ALL")
-      .then((res) => setOrders(res.data || []))
+    Promise.all([fetchAllOrders("ALL"), fetchTables()])
+      .then(([ordersRes, tablesRes]) => {
+        setOrders(ordersRes.data || []);
+        setTables(tablesRes.data || []);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+  }
+
+  async function handleRotateTableCode(tableNumber) {
+    setError("");
+    try {
+      const res = await rotateTableCode(tableNumber);
+      setTables((prev) => prev.map((t) => (t.tableNumber === tableNumber ? res.data : t)));
+      setNotice(`Table ${tableNumber} code updated to ${res.data.tableCode}`);
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   useEffect(() => {
@@ -255,6 +272,40 @@ function StaffDashboardContent() {
           <strong style={{ fontSize: 22, color: "var(--pine)" }}>₹{totalRevenue}</strong>
         </div>
       </div>
+
+      {/* Anti-Prank Dynamic Table Codes */}
+      {tables.length > 0 && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <div className="row-between" style={{ marginBottom: 8, flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 13 }}>Table Verification Codes (Anti-Prank)</strong>
+            <span className="muted">Rotate a table&apos;s 4-digit PIN anytime if needed</span>
+          </div>
+          <div className="row-gap">
+            {tables.map((t) => (
+              <div
+                key={t.id}
+                className="row-gap"
+                style={{
+                  padding: "5px 10px",
+                  border: "1px solid var(--border)",
+                  borderRadius: 999,
+                  background: "var(--ivory)",
+                }}
+              >
+                <strong>{t.tableNumber}:</strong>
+                <span>{t.tableCode}</span>
+                <button
+                  className="btn btn-sm"
+                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  onClick={() => handleRotateTableCode(t.tableNumber)}
+                >
+                  Rotate
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {notice && (
         <div className="alert alert-success row-between animate-in">

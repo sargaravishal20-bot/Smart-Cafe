@@ -6,20 +6,20 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Seeding Smart Cafe database...");
 
-  // 1. Create Cafe Tables (for QR code scanning)
+  // 1. Create Cafe Tables (for QR code scanning + 4-digit Table Code)
   const tables = [
-    { tableNumber: "T1", label: "Window Table 1" },
-    { tableNumber: "T2", label: "Window Table 2" },
-    { tableNumber: "T3", label: "Center Booth 3" },
-    { tableNumber: "T4", label: "Garden Patio 4" },
-    { tableNumber: "T5", label: "Corner Lounge 5" },
-    { tableNumber: "T6", label: "Counter Seat 6" },
+    { tableNumber: "T1", label: "Window Table 1", tableCode: "4109" },
+    { tableNumber: "T2", label: "Window Table 2", tableCode: "5284" },
+    { tableNumber: "T3", label: "Center Booth 3", tableCode: "6392" },
+    { tableNumber: "T4", label: "Garden Patio 4", tableCode: "7415" },
+    { tableNumber: "T5", label: "Corner Lounge 5", tableCode: "8530" },
+    { tableNumber: "T6", label: "Counter Seat 6", tableCode: "9641" },
   ];
 
   for (const table of tables) {
     await prisma.cafeTable.upsert({
       where: { tableNumber: table.tableNumber },
-      update: { label: table.label },
+      update: { label: table.label, tableCode: table.tableCode },
       create: table,
     });
   }

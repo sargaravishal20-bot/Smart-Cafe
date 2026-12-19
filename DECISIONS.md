@@ -44,6 +44,7 @@ This document explains the key technical and business-logic decisions made in th
   - SSE works natively over standard HTTP using Express `res.write()` and browser `EventSource`, requiring zero extra libraries (no Socket.IO) and auto-reconnecting on network drops.
 
 ## 9. Fake Order, Spam & Walkout Prevention
+- **Dynamic 4-Digit Table Code**: Each `CafeTable` has a 4-digit `tableCode` shown on its physical QR card (and auto-filled when scanned via QR `?table=T1&code=4109`). `POST /api/orders` verifies this code so remote users cannot spam fake orders without physically being at the table. Staff can rotate any table's code with 1 click in `/staff`.
 - **Fake Name & Phone Rejection**: Both frontend and backend reject dummy names (`test`, `asdf`, `fake`) and obvious dummy numbers (`0000000000`, `9999999999`, `1234567890`, or 10-digit numbers not starting with `6-9`).
 - **Per-Table Active Order Cap**: A single table can have at most `3` active (`PENDING` or `PREPARING`) orders at once (`429 Too Many Requests`), stopping automated or prank order flooding.
 - **Pre-Cook Verification (`PENDING` + Walkout Alert)**: New orders always enter `PENDING` rather than immediately cooking; high-value or large orders (`>= ₹500` or `4+ items`) display a **`Verify at Table`** warning banner on the Staff Kitchen Board so staff confirm with the table before preparing.

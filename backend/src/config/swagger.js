@@ -46,8 +46,18 @@ const swaggerSpec = {
     },
     "/api/tables": {
       get: {
-        summary: "List all cafe tables for QR codes",
+        summary: "List all cafe tables for QR codes (includes current 4-digit tableCode)",
         responses: { 200: { description: "Array of tables" } },
+      },
+    },
+    "/api/tables/{tableNumber}/rotate-code": {
+      post: {
+        summary: "Rotate a table's 4-digit verification code (Staff)",
+        security: [{ StaffKeyAuth: [] }],
+        parameters: [
+          { name: "tableNumber", in: "path", required: true, schema: { type: "string", example: "T1" } },
+        ],
+        responses: { 200: { description: "Updated table with new 4-digit code" } },
       },
     },
     "/api/categories": {
@@ -196,9 +206,10 @@ const swaggerSpec = {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["tableNumber", "customerName", "customerPhone", "items"],
+                required: ["tableNumber", "tableCode", "customerName", "customerPhone", "items"],
                 properties: {
                   tableNumber: { type: "string", example: "T1" },
+                  tableCode: { type: "string", example: "4109" },
                   customerName: { type: "string", example: "Aarav" },
                   customerPhone: { type: "string", example: "9876543210" },
                   idempotencyKey: { type: "string", example: "unique-uuid-1234" },

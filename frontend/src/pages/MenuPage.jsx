@@ -7,6 +7,7 @@ import CartDrawer from "../components/CartDrawer";
 export default function MenuPage() {
   const [searchParams] = useSearchParams();
   const tableNumber = searchParams.get("table") || "T1";
+  const initialTableCode = searchParams.get("code") || "";
   const openCartParam = searchParams.get("cart") === "open";
 
   const [categories, setCategories] = useState([]);
@@ -241,6 +242,7 @@ export default function MenuPage() {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         tableNumber={tableNumber}
+        initialTableCode={initialTableCode}
         cart={cart}
         setCart={(updater) => {
           setCart(updater);

@@ -166,14 +166,14 @@ export default function HomePage() {
 
         <div className="grid">
           {tables.map((table, idx) => {
-            const tableUrl = `${window.location.origin}/menu?table=${table.tableNumber}`;
+            const tableUrl = `${window.location.origin}/menu?table=${table.tableNumber}&code=${table.tableCode}`;
             return (
               <div
                 key={table.id}
                 className="card animate-in"
                 style={{ textAlign: "center", animationDelay: `${Math.min(idx * 45, 250)}ms` }}
               >
-                <div className="row-between" style={{ marginBottom: 12 }}>
+                <div className="row-between" style={{ marginBottom: 10 }}>
                   <span className="badge badge-veg">{table.tableNumber}</span>
                   <span className="muted">{table.label}</span>
                 </div>
@@ -185,15 +185,19 @@ export default function HomePage() {
                     borderRadius: 10,
                     border: "1px solid var(--border)",
                     background: "#ffffff",
-                    marginBottom: 14,
+                    marginBottom: 10,
                   }}
                 >
                   <QRCodeSVG value={tableUrl} size={135} fgColor="#083b0b" />
                 </div>
 
+                <div className="muted" style={{ marginBottom: 12, fontWeight: 700 }}>
+                  Table Code: <span style={{ color: "var(--pine)" }}>{table.tableCode}</span>
+                </div>
+
                 <div className="row-gap" style={{ justifyContent: "center" }}>
                   <Link
-                    to={`/menu?table=${table.tableNumber}`}
+                    to={`/menu?table=${table.tableNumber}&code=${table.tableCode}`}
                     className="btn btn-primary btn-sm"
                     style={{ flex: 1 }}
                   >

@@ -44,6 +44,7 @@ router.post(
     }
 
     const tableNumber = String(req.body.tableNumber).trim();
+    const tableCode = String(req.body.tableCode || "").trim();
     const customerName = String(req.body.customerName).trim();
     const customerPhone = String(req.body.customerPhone).trim();
     const idempotencyKey = req.body.idempotencyKey
@@ -67,6 +68,19 @@ router.post(
           data: existingOrder,
         });
       }
+    }
+
+    // 1a. Verify the 4-digit Table Code so remote users cannot spam fake orders
+    const cafeTable = await prisma.cafeTable.findUnique({
+      where: { tableNumber },
+    });
+
+    if (cafeTable && cafeTable.tableCode !== tableCode) {
+      throw new AppError(
+        `Invalid 4-digit Table Code for Table ${tableNumber}. Please check the code printed on your table QR card.`,
+        403,
+        { code: "INVALID_TABLE_CODE" }
+      );
     }
 
     // 1b. Prevent prank/spam flooding from a single table
@@ -119,11 +133,6 @@ router.post(
         preparedItems,
       });
     }
-
-    // Link CafeTable if it exists in DB
-    const cafeTable = await prisma.cafeTable.findUnique({
-      where: { tableNumber },
-    });
 
     const accessToken = crypto.randomBytes(16).toString("hex");
     const orderNumber = generateOrderNumber();

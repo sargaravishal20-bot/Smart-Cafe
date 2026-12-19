@@ -11,6 +11,7 @@ model CafeTable {
   id          Int      @id @default(autoincrement())
   tableNumber String   @unique
   label       String
+  tableCode   String   @default("1101")
   orders      Order[]
   createdAt   DateTime @default(now())
 }
