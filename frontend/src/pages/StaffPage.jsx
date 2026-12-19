@@ -160,7 +160,11 @@ function StaffDashboardContent() {
               Table {order.tableNumber} • {order.customerName}
             </div>
             <div className="muted" style={{ fontSize: 11.5 }}>
-              {order.customerPhone}
+              {order.customerPhone} •{" "}
+              {new Date(order.createdAt).toLocaleString([], {
+                dateStyle: "short",
+                timeStyle: "short",
+              })}
             </div>
           </div>
 

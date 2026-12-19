@@ -90,6 +90,13 @@ export default function OrderTrackPage() {
             <div className="muted">
               Table {order.tableNumber} • {order.customerName} ({order.customerPhone})
             </div>
+            <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+              Ordered:{" "}
+              {new Date(order.createdAt).toLocaleString([], {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
+            </div>
           </div>
 
           <div className="row-gap">

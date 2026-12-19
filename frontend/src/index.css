@@ -331,14 +331,55 @@ a {
 }
 
 @media (max-width: 820px) {
+  .navbar-inner {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .nav-pill-bar {
+    padding: 4px;
+  }
+  .nav-pill-link {
+    font-size: 10.5px;
+    padding: 6px 11px;
+  }
+  .nav-icons {
+    gap: 4px;
+  }
+  .caffora-hero {
+    min-height: auto;
+    padding: 14px 16px 28px;
+  }
+  .hero-display-word {
+    font-size: clamp(36px, 11.5vw, 72px);
+  }
+  .cup-stage {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: rotate(-4deg);
+    width: min(260px, 68vw);
+    margin: -10px auto 8px;
+    animation: none;
+  }
+  .cup-logo {
+    font-size: 28px;
+  }
+  .cup-tagline {
+    font-size: 8.5px;
+    margin-bottom: 8%;
+  }
+  .cup-url {
+    font-size: 8px;
+    margin-top: 12%;
+  }
   .hero-bottom-bar {
     flex-direction: column;
     align-items: flex-start;
-    padding-top: 320px;
-  }
-  .cup-stage {
-    width: min(300px, 74vw);
-    bottom: 130px;
+    padding-top: 8px;
+    gap: 18px;
   }
 }
 
