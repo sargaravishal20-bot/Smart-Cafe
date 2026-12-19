@@ -703,15 +703,37 @@ a {
 /* Filter Toolbar */
 .filters-bar {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr auto;
   gap: 10px;
   margin-bottom: 18px;
+  align-items: center;
 }
 
 @media (max-width: 720px) {
   .filters-bar {
     grid-template-columns: 1fr;
   }
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menu-list-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+}
+
+.menu-list-card img {
+  width: 96px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
 }
 
 /* Badges & Live Dot */

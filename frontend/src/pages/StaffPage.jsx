@@ -119,6 +119,26 @@ function StaffDashboardContent() {
     .filter((o) => o.status !== "CANCELLED")
     .reduce((sum, o) => sum + o.totalAmount, 0);
 
+  const customerList = Object.values(
+    orders.reduce((acc, o) => {
+      const key = o.customerPhone;
+      if (!acc[key]) {
+        acc[key] = {
+          name: o.customerName,
+          phone: o.customerPhone,
+          orderCount: 0,
+          totalSpent: 0,
+          lastOrderAt: o.createdAt,
+        };
+      }
+      acc[key].orderCount += 1;
+      if (o.status !== "CANCELLED") {
+        acc[key].totalSpent += o.totalAmount;
+      }
+      return acc;
+    }, {})
+  );
+
   function renderOrderTicket(order, showTimer = true) {
     const elapsed = formatElapsed(order.createdAt, nowMs);
     const timerClass = elapsed.mins >= 10 ? "late" : elapsed.mins >= 5 ? "warn" : "";
@@ -328,7 +348,13 @@ function StaffDashboardContent() {
           className={`pill-btn ${viewMode === "HISTORY" ? "active" : ""}`}
           onClick={() => setViewMode("HISTORY")}
         >
-          Completed & Cancelled ({historyOrders.length})
+          Completed &amp; Cancelled ({historyOrders.length})
+        </button>
+        <button
+          className={`pill-btn ${viewMode === "CUSTOMERS" ? "active" : ""}`}
+          onClick={() => setViewMode("CUSTOMERS")}
+        >
+          Customers ({customerList.length})
         </button>
       </div>
 
@@ -381,6 +407,43 @@ function StaffDashboardContent() {
           ) : (
             <div className="grid">
               {historyOrders.map((o) => renderOrderTicket(o, false))}
+            </div>
+          )}
+        </>
+      )}
+
+      {!loading && viewMode === "CUSTOMERS" && (
+        <>
+          {customerList.length === 0 ? (
+            <div className="empty-state">No customer orders recorded yet.</div>
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Phone</th>
+                    <th>Orders</th>
+                    <th>Total Spend</th>
+                    <th>Last Visit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {customerList.map((c) => (
+                    <tr key={c.phone}>
+                      <td>
+                        <strong>{c.name}</strong>
+                      </td>
+                      <td>{c.phone}</td>
+                      <td>{c.orderCount}</td>
+                      <td>
+                        <strong>₹{c.totalSpent}</strong>
+                      </td>
+                      <td className="muted">{new Date(c.lastOrderAt).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </>

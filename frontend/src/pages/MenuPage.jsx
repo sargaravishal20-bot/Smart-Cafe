@@ -19,6 +19,7 @@ export default function MenuPage() {
   const [categoryId, setCategoryId] = useState("");
   const [isVeg, setIsVeg] = useState("");
   const [sort, setSort] = useState("");
+  const [viewMode, setViewMode] = useState("grid");
 
   const [selectedItem, setSelectedItem] = useState(null);
   const [cart, setCart] = useState([]);
@@ -131,6 +132,21 @@ export default function MenuPage() {
           <option value="price_asc">Price: Low to High</option>
           <option value="price_desc">Price: High to Low</option>
         </select>
+
+        <div className="row-gap">
+          <button
+            className={`btn btn-sm ${viewMode === "grid" ? "btn-primary" : ""}`}
+            onClick={() => setViewMode("grid")}
+          >
+            Grid
+          </button>
+          <button
+            className={`btn btn-sm ${viewMode === "list" ? "btn-primary" : ""}`}
+            onClick={() => setViewMode("list")}
+          >
+            List
+          </button>
+        </div>
       </div>
 
       {loading && (
@@ -154,10 +170,54 @@ export default function MenuPage() {
         <div className="empty-state">No menu items match your filters.</div>
       )}
 
-      <div className="grid">
+      <div className={viewMode === "grid" ? "grid" : "menu-list"}>
         {!loading &&
           items.map((item, idx) => {
             const availableAddonsCount = (item.addons || []).filter((a) => a.isAvailable).length;
+
+            if (viewMode === "list") {
+              return (
+                <div key={item.id} className="card menu-list-card animate-in">
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.name} />
+                  ) : (
+                    <div
+                      style={{
+                        width: 96,
+                        height: 84,
+                        background: "#ebe4cb",
+                        borderRadius: 10,
+                        flexShrink: 0,
+                      }}
+                    />
+                  )}
+                  <div style={{ flex: 1 }}>
+                    <div className="row-gap" style={{ marginBottom: 3 }}>
+                      <span className="diet-mark">
+                        <span className={`diet-box ${item.isVeg ? "" : "nonveg"}`}>
+                          <span className="diet-dot" />
+                        </span>
+                      </span>
+                      <strong>{item.name}</strong>
+                      <span className="muted">({item.category?.name})</span>
+                    </div>
+                    <div className="muted">{item.description}</div>
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 6 }}>
+                      ₹{item.price}
+                    </div>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={() => setSelectedItem(item)}
+                    >
+                      {availableAddonsCount > 0 ? "Customize +" : "Add +"}
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+
             return (
               <div
                 key={item.id}

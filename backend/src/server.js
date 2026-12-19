@@ -6,6 +6,7 @@ const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./config/swagger");
 const { requireStaff } = require("./middleware/auth");
 const { errorHandler } = require("./middleware/errorHandler");
+const { startKeepAlive } = require("./utils/keepAlive");
 const tableRoutes = require("./routes/tableRoutes");
 const menuRoutes = require("./routes/menuRoutes");
 const orderRoutes = require("./routes/orderRoutes");
@@ -49,4 +50,5 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
   console.log(`Swagger docs available at http://localhost:${PORT}/api/docs`);
+  startKeepAlive();
 });
