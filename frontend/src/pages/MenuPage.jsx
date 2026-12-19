@@ -7,6 +7,7 @@ import CartDrawer from "../components/CartDrawer";
 export default function MenuPage() {
   const [searchParams] = useSearchParams();
   const tableNumber = searchParams.get("table") || "T1";
+  const openCartParam = searchParams.get("cart") === "open";
 
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
@@ -20,7 +21,7 @@ export default function MenuPage() {
 
   const [selectedItem, setSelectedItem] = useState(null);
   const [cart, setCart] = useState([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(openCartParam);
   const [toastMsg, setToastMsg] = useState("");
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
 
@@ -73,10 +74,17 @@ export default function MenuPage() {
       <div className="table-banner animate-in">
         <div>
           <span className="table-pill">Table {tableNumber} • QR Dine-In</span>
-          <h2 className="font-editorial" style={{ margin: "2px 0 4px", fontSize: 26 }}>
-            Freshly Brewed &amp; Made to Order
+          <h2
+            style={{
+              margin: "2px 0 4px",
+              fontSize: 28,
+              fontFamily: "'Bagel Fat One', cursive",
+              letterSpacing: "0.02em",
+            }}
+          >
+            FRESHLY BREWED &amp; MADE TO ORDER
           </h2>
-          <div style={{ fontSize: 13, color: "#e5dcd3" }}>
+          <div style={{ fontSize: 13, color: "#e5dec2" }}>
             Customize items with add-ons or special notes and send straight to the kitchen.
           </div>
         </div>

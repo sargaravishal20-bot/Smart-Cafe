@@ -3,17 +3,28 @@ import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { fetchTables } from "../api/api";
 
-const MARQUEE_ITEMS = [
-  "SINGLE ORIGIN ESPRESSO",
-  "•",
-  "QR TABLE ORDERING",
-  "•",
-  "LIVE KITCHEN SYNC",
-  "•",
-  "ZERO ACCOUNT CHECKOUT",
-  "•",
-  "FRESHLY BAKED DAILY",
-  "•",
+const HERO_SLIDES = [
+  {
+    word: "DRIPDAY",
+    mission:
+      "SMART CAFE CREATES WARM, INSPIRING SPACES WHERE COMMUNITY, CREATIVITY, AND QUALITY COFFEE COME TOGETHER.",
+    taglineTop: "YOUR COZY CORNER,",
+    taglineBottom: "EVERY DAY.",
+  },
+  {
+    word: "ICEDBREW",
+    mission:
+      "SCAN YOUR TABLE QR TO CUSTOMIZE CHILLED COLD COFFEE WITH EXTRA SHOT, CHOCOLATE OR ICE CREAM IN SECONDS.",
+    taglineTop: "FRESHLY CHILLED,",
+    taglineBottom: "MADE FOR YOU.",
+  },
+  {
+    word: "KITCHENSYNC",
+    mission:
+      "EVERY ORDER GOES STRAIGHT TO OUR LIVE KITCHEN DISPLAY BOARD WITH REAL-TIME STATUS UPDATES AT YOUR SEAT.",
+    taglineTop: "ORDER AT TABLE,",
+    taglineBottom: "TRACK LIVE.",
+  },
 ];
 
 export default function HomePage() {
@@ -21,6 +32,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copiedTable, setCopiedTable] = useState("");
+  const [slideIndex, setSlideIndex] = useState(0);
 
   useEffect(() => {
     fetchTables()
@@ -35,129 +47,117 @@ export default function HomePage() {
     setTimeout(() => setCopiedTable(""), 1800);
   }
 
+  function prevSlide() {
+    setSlideIndex((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  }
+
+  function nextSlide() {
+    setSlideIndex((i) => (i + 1) % HERO_SLIDES.length);
+  }
+
+  const currentSlide = HERO_SLIDES[slideIndex];
+
   return (
     <div>
-      <div className="container" style={{ paddingBottom: 0 }}>
-        {/* Asymmetric Dribbble Editorial Hero */}
-        <section className="editorial-hero animate-in">
-          <div>
-            <div className="eyebrow">
-              <span className="live-dot" />
-              Est. 2026 • QR Dine-In &amp; Kitchen Sync
+      {/* Full-Bleed Dark Pine Green Dribbble Hero */}
+      <section className="caffora-hero">
+        <div className="hero-display-wrap" key={currentSlide.word}>
+          <h1 className="hero-display-word">
+            {currentSlide.word.split("").map((char, idx) => (
+              <span key={idx}>{char}</span>
+            ))}
+          </h1>
+        </div>
+
+        {/* Centerpiece 3D Emerald Coffee Cup overlapping the giant display word */}
+        <div className="cup-stage">
+          <img
+            src="/coffee-cup.png"
+            alt="Smart Cafe Emerald Cup"
+            className="cup-img"
+          />
+          <div className="cup-print">
+            <div className="cup-tagline">
+              YOUR COZY CORNER,
+              <br />
+              EVERY DAY.
             </div>
+            <div className="cup-logo">
+              <div>
+                SMART
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  style={{ marginLeft: 4, verticalAlign: "middle" }}
+                >
+                  <path d="M9 2c-1.5 2.5 1.5 4 0 7 2-1.8 2.5-4.3 0-7zm6 1c-1.5 2.5 1.5 4 0 7 2-1.8 2.5-4.3 0-7z" />
+                </svg>
+              </div>
+              <div>CAFE</div>
+            </div>
+            <div className="cup-url">SCAN TABLE • ORDER LIVE</div>
+          </div>
+        </div>
 
-            <h1 className="editorial-title">
-              Brewed slow, ordered from your <em>table.</em>
-            </h1>
+        {/* Bottom Left Mission + Carousel Arrows & Bottom Right Tagline */}
+        <div className="hero-bottom-bar">
+          <div>
+            <p className="hero-mission">{currentSlide.mission}</p>
+            <div className="hero-arrows">
+              <button
+                className="circle-arrow-btn"
+                onClick={prevSlide}
+                aria-label="Previous slide"
+              >
+                ←
+              </button>
+              <button
+                className="circle-arrow-btn"
+                onClick={nextSlide}
+                aria-label="Next slide"
+              >
+                →
+              </button>
+            </div>
+          </div>
 
-            <p className="editorial-copy">
-              Scan your table QR code to explore handcrafted coffees and fresh bites, customize
-              add-ons, and watch your order move live from our kitchen to your seat.
+          <div className="hero-right-cta">
+            <p className="hero-right-tagline">
+              {currentSlide.taglineTop}
+              <br />
+              {currentSlide.taglineBottom}
             </p>
-
-            <div className="row-gap">
-              <Link to="/menu?table=T1" className="btn btn-primary">
-                Explore Table T1 Menu →
-              </Link>
-              <Link to="/staff" className="btn">
-                Open Kitchen Board
-              </Link>
-            </div>
-
-            <div className="hero-meta-row">
-              <div className="hero-meta-item">
-                <strong>{tables.length || 6} Tables</strong>
-                <span>Unique QR menus</span>
-              </div>
-              <div className="hero-meta-item">
-                <strong>Live SSE</strong>
-                <span>Instant status updates</span>
-              </div>
-              <div className="hero-meta-item">
-                <strong>100% Verified</strong>
-                <span>Server-side totals</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Editorial Coffee Photo + Floating Live Ticket */}
-          <div className="hero-photo-frame">
-            <img
-              src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&q=85"
-              alt="Fresh pour over coffee at Smart Cafe"
-            />
-            <div className="hero-photo-overlay" />
-
-            <div className="floating-ticket">
-              <div className="row-between" style={{ marginBottom: 6 }}>
-                <div>
-                  <strong style={{ fontSize: 13.5 }}>ORD-4821 • Table T1</strong>
-                  <div className="muted">Live Kitchen Ticket</div>
-                </div>
-                <span className="badge status-PREPARING">PREPARING</span>
-              </div>
-
-              <div className="row-between" style={{ fontSize: 13, padding: "4px 0" }}>
-                <span>1x Cold Coffee (Extra Shot, Ice Cream)</span>
-                <strong>₹185</strong>
-              </div>
-              <div className="muted" style={{ fontSize: 11.5 }}>
-                Note: &quot;less sugar, no ice&quot; • Est. 8 mins
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* Moving Editorial Marquee Strip */}
-      <div className="marquee-strip">
-        <div className="marquee-track">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((text, idx) => (
-            <span key={idx} className="marquee-item">
-              {text}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="container" style={{ paddingTop: 4 }}>
-        {/* 3-Step Bento Strip */}
-        <div className="bento-grid animate-in">
-          <div className="bento-card">
-            <span className="step-num">STEP 01</span>
-            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>Scan Your Table QR</div>
-            <div className="muted">
-              Each table opens a dedicated menu URL (`?table=T1`) with zero app download needed.
-            </div>
-          </div>
-          <div className="bento-card">
-            <span className="step-num">STEP 02</span>
-            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
-              Customize &amp; Checkout
-            </div>
-            <div className="muted">
-              Choose add-ons, write prep notes, and checkout safely with duplicate-click protection.
-            </div>
-          </div>
-          <div className="bento-card">
-            <span className="step-num">STEP 03</span>
-            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
-              Track Live Kitchen Status
-            </div>
-            <div className="muted">
-              Kitchen receives tickets immediately via SSE and updates your live order progress bar.
-            </div>
+            <Link to="/menu?table=T1" className="btn-cream">
+              Start Table T1 Order →
+            </Link>
           </div>
         </div>
+      </section>
 
-        {/* Table QR Code Hub */}
-        <div className="row-between" style={{ marginBottom: 14, flexWrap: "wrap" }}>
+      {/* Cream Table QR Hub below the fold */}
+      <div className="container">
+        <div className="row-between" style={{ marginBottom: 18, flexWrap: "wrap" }}>
           <div>
-            <h2 className="font-editorial" style={{ margin: 0, fontSize: 26 }}>
-              Table QR Codes
+            <h2
+              style={{
+                margin: 0,
+                fontFamily: "'Bagel Fat One', cursive",
+                fontSize: 30,
+                color: "var(--pine)",
+                letterSpacing: "0.02em",
+              }}
+            >
+              SCAN YOUR TABLE QR
             </h2>
-            <div className="muted">Scan on mobile or open any table menu directly</div>
+            <div className="muted">
+              Scan any QR code with your phone camera or click Open Menu to place an order
+            </div>
           </div>
+          <Link to="/staff" className="btn btn-primary btn-sm">
+            Open Kitchen Board →
+          </Link>
         </div>
 
         {loading && <div className="card">Loading tables...</div>}
@@ -191,7 +191,7 @@ export default function HomePage() {
                     marginBottom: 14,
                   }}
                 >
-                  <QRCodeSVG value={tableUrl} size={135} fgColor="#1a1412" />
+                  <QRCodeSVG value={tableUrl} size={135} fgColor="#083b0b" />
                 </div>
 
                 <div className="row-gap" style={{ justifyContent: "center" }}>
