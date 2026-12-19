@@ -78,20 +78,28 @@ export default function OrderTrackPage() {
   }
 
   const currentStepIndex = STEPS.indexOf(order.status);
+  const totalQty = order.items.reduce((sum, i) => sum + i.quantity, 0);
+  const estimatedMins = Math.min(20, 5 + totalQty * 3);
 
   return (
-    <div className="container" style={{ maxWidth: 660 }}>
+    <div className="container" style={{ maxWidth: 680 }}>
       <div className="card animate-in">
-        <div className="row-between" style={{ marginBottom: 10 }}>
+        <div className="row-between" style={{ marginBottom: 10, flexWrap: "wrap" }}>
           <div>
             <h2 style={{ margin: 0 }}>{order.orderNumber}</h2>
             <div className="muted">
               Table {order.tableNumber} • {order.customerName} ({order.customerPhone})
             </div>
           </div>
-          <span className={`badge status-${order.status}`} style={{ fontSize: 13 }}>
-            {order.status}
-          </span>
+
+          <div className="row-gap">
+            {(order.status === "PENDING" || order.status === "PREPARING") && (
+              <span className="badge badge-veg">Est. {estimatedMins} mins</span>
+            )}
+            <span className={`badge status-${order.status}`} style={{ fontSize: 13 }}>
+              {order.status}
+            </span>
+          </div>
         </div>
 
         {order.status !== "CANCELLED" && (
@@ -105,6 +113,7 @@ export default function OrderTrackPage() {
               }
               return (
                 <div key={step} className={cls}>
+                  {index < currentStepIndex || order.status === "COMPLETED" ? "✓ " : ""}
                   {step}
                 </div>
               );
@@ -114,13 +123,13 @@ export default function OrderTrackPage() {
 
         <div className={`alert ${order.status === "CANCELLED" ? "alert-error" : "alert-success"}`}>
           <div>{STATUS_MESSAGES[order.status]}</div>
-          <div className="live-indicator" style={{ marginTop: 6 }}>
+          <div className="live-indicator no-print" style={{ marginTop: 6 }}>
             <span className={`live-dot ${liveConnected ? "" : "offline"}`} />
             {liveConnected ? "Live updates active" : "Reconnecting..."}
           </div>
         </div>
 
-        <h4 style={{ marginBottom: 8 }}>Order Summary</h4>
+        <h4 style={{ marginBottom: 8 }}>Receipt Summary</h4>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {order.items.map((item) => (
             <div
@@ -156,10 +165,13 @@ export default function OrderTrackPage() {
           <strong>₹{order.totalAmount}</strong>
         </div>
 
-        <div style={{ marginTop: 16 }}>
+        <div className="row-gap no-print" style={{ marginTop: 18 }}>
           <Link to={`/menu?table=${order.tableNumber}`} className="btn btn-dark btn-sm">
             Order More Items
           </Link>
+          <button className="btn btn-sm" onClick={() => window.print()}>
+            Print Receipt
+          </button>
         </div>
       </div>
     </div>

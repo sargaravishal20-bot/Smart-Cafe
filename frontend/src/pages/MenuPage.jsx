@@ -21,6 +21,7 @@ export default function MenuPage() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState("");
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
 
   function resetIdempotencyKey() {
@@ -59,6 +60,8 @@ export default function MenuPage() {
       return [...prev, newItem];
     });
     resetIdempotencyKey();
+    setToastMsg(`Added ${newItem.quantity}x ${newItem.name} to cart`);
+    setTimeout(() => setToastMsg(""), 2200);
   }
 
   const totalCartItems = cart.reduce((sum, i) => sum + i.quantity, 0);
@@ -66,13 +69,13 @@ export default function MenuPage() {
 
   return (
     <div className="container">
-      {/* Artisanal Coffee House Table Banner */}
+      {/* Table Welcome Strip */}
       <div className="table-banner animate-in">
         <div>
           <span className="table-pill">Table {tableNumber} • QR Dine-In</span>
           <h2 style={{ margin: "2px 0 4px", fontSize: 22 }}>Freshly Brewed & Made to Order</h2>
           <div style={{ fontSize: 13, color: "#d4e9e2" }}>
-            Customize your drink or snack and order directly to Table {tableNumber}.
+            Customize items with add-ons or special notes and send straight to the kitchen.
           </div>
         </div>
 
@@ -127,7 +130,7 @@ export default function MenuPage() {
         <div className="grid">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="card menu-card">
-              <div className="skeleton" style={{ height: 180, borderRadius: 0 }} />
+              <div className="skeleton" style={{ height: 185, borderRadius: 0 }} />
               <div className="menu-card-body">
                 <div className="skeleton" style={{ height: 14, width: "40%" }} />
                 <div className="skeleton" style={{ height: 20, width: "75%" }} />
@@ -146,59 +149,67 @@ export default function MenuPage() {
 
       <div className="grid">
         {!loading &&
-          items.map((item, idx) => (
-            <div
-              key={item.id}
-              className="card menu-card animate-in"
-              style={{ animationDelay: `${Math.min(idx * 45, 300)}ms` }}
-            >
-              <div className="menu-img-wrap">
-                {item.imageUrl ? (
-                  <img src={item.imageUrl} alt={item.name} />
-                ) : (
-                  <div
-                    style={{
-                      height: "100%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "var(--muted)",
-                    }}
-                  >
-                    No Image
-                  </div>
-                )}
-              </div>
+          items.map((item, idx) => {
+            const availableAddonsCount = (item.addons || []).filter((a) => a.isAvailable).length;
+            return (
+              <div
+                key={item.id}
+                className="card menu-card animate-in"
+                style={{ animationDelay: `${Math.min(idx * 45, 300)}ms` }}
+              >
+                <div className="menu-img-wrap">
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.name} />
+                  ) : (
+                    <div
+                      style={{
+                        height: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "var(--muted)",
+                      }}
+                    >
+                      No Image
+                    </div>
+                  )}
+                  {availableAddonsCount > 0 && (
+                    <span className="addon-chip">{availableAddonsCount} add-ons</span>
+                  )}
+                </div>
 
-              <div className="menu-card-body">
-                <div className="row-between">
-                  <span className="diet-mark">
-                    <span className={`diet-box ${item.isVeg ? "" : "nonveg"}`}>
-                      <span className="diet-dot" />
+                <div className="menu-card-body">
+                  <div className="row-between">
+                    <span className="diet-mark">
+                      <span className={`diet-box ${item.isVeg ? "" : "nonveg"}`}>
+                        <span className="diet-dot" />
+                      </span>
+                      {item.isVeg ? "Veg" : "Non-Veg"}
                     </span>
-                    {item.isVeg ? "Veg" : "Non-Veg"}
-                  </span>
-                  <span className="muted">{item.category?.name}</span>
-                </div>
+                    <span className="muted">{item.category?.name}</span>
+                  </div>
 
-                <div style={{ fontWeight: 700, fontSize: 16 }}>{item.name}</div>
-                <div className="muted" style={{ flex: 1 }}>
-                  {item.description}
-                </div>
+                  <div style={{ fontWeight: 700, fontSize: 16 }}>{item.name}</div>
+                  <div className="muted" style={{ flex: 1 }}>
+                    {item.description}
+                  </div>
 
-                <div className="row-between" style={{ marginTop: 8 }}>
-                  <strong style={{ fontSize: 16 }}>₹{item.price}</strong>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={() => setSelectedItem(item)}
-                  >
-                    {item.addons && item.addons.length > 0 ? "Customize +" : "Add +"}
-                  </button>
+                  <div className="row-between" style={{ marginTop: 8 }}>
+                    <strong style={{ fontSize: 16 }}>₹{item.price}</strong>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={() => setSelectedItem(item)}
+                    >
+                      {availableAddonsCount > 0 ? "Customize +" : "Add +"}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
       </div>
+
+      {toastMsg && <div className="toast">{toastMsg}</div>}
 
       {totalCartItems > 0 && (
         <div className="bottom-cart-bar" onClick={() => setIsCartOpen(true)}>

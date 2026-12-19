@@ -7,16 +7,31 @@ import {
   updateOrderStatus,
 } from "../api/api";
 
-const STATUS_FILTERS = ["ALL", "PENDING", "PREPARING", "READY", "COMPLETED", "CANCELLED"];
+function formatElapsed(createdAt, nowMs) {
+  const diffSec = Math.max(0, Math.floor((nowMs - new Date(createdAt).getTime()) / 1000));
+  const mins = Math.floor(diffSec / 60);
+  const secs = diffSec % 60;
+  return {
+    mins,
+    label: `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`,
+  };
+}
 
 export default function StaffPage() {
   const [staffKeyInput, setStaffKeyInput] = useState(getStaffKey());
   const [orders, setOrders] = useState([]);
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [viewMode, setViewMode] = useState("BOARD"); // BOARD | HISTORY
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [liveConnected, setLiveConnected] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  // Tick every second so active kitchen ticket timers stay live
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   function loadOrders() {
     setLoading(true);
@@ -81,25 +96,137 @@ export default function StaffPage() {
     }
   }
 
-  const visibleOrders =
-    statusFilter === "ALL" ? orders : orders.filter((o) => o.status === statusFilter);
+  const pendingOrders = orders.filter((o) => o.status === "PENDING");
+  const preparingOrders = orders.filter((o) => o.status === "PREPARING");
+  const readyOrders = orders.filter((o) => o.status === "READY");
+  const historyOrders = orders.filter(
+    (o) => o.status === "COMPLETED" || o.status === "CANCELLED"
+  );
 
-  const activeCount = orders.filter(
-    (o) => o.status === "PENDING" || o.status === "PREPARING" || o.status === "READY"
-  ).length;
+  const activeCount = pendingOrders.length + preparingOrders.length + readyOrders.length;
   const completedCount = orders.filter((o) => o.status === "COMPLETED").length;
   const totalRevenue = orders
     .filter((o) => o.status !== "CANCELLED")
     .reduce((sum, o) => sum + o.totalAmount, 0);
 
+  function renderOrderTicket(order, showTimer = true) {
+    const elapsed = formatElapsed(order.createdAt, nowMs);
+    const timerClass = elapsed.mins >= 10 ? "late" : elapsed.mins >= 5 ? "warn" : "";
+
+    return (
+      <div
+        key={order.id}
+        className={`card ticket-${order.status} animate-in`}
+        style={{ marginBottom: 12 }}
+      >
+        <div className="row-between" style={{ marginBottom: 8 }}>
+          <div>
+            <strong>{order.orderNumber}</strong>
+            <div className="muted">
+              Table {order.tableNumber} • {order.customerName}
+            </div>
+            <div className="muted" style={{ fontSize: 11.5 }}>
+              {order.customerPhone}
+            </div>
+          </div>
+
+          <div style={{ textAlign: "right" }}>
+            {showTimer && <div className={`timer-badge ${timerClass}`}>{elapsed.label}</div>}
+            <span className={`badge status-${order.status}`} style={{ marginTop: 4 }}>
+              {order.status}
+            </span>
+          </div>
+        </div>
+
+        <div
+          style={{
+            borderTop: "1px solid #f0f2f0",
+            borderBottom: "1px solid #f0f2f0",
+            padding: "8px 0",
+            margin: "8px 0",
+          }}
+        >
+          {order.items.map((item) => (
+            <div key={item.id} style={{ marginBottom: 6 }}>
+              <div className="row-between">
+                <span>
+                  <strong>{item.quantity}x</strong> {item.itemName}
+                </span>
+                <span>₹{item.lineTotal}</span>
+              </div>
+              {item.addons.length > 0 && (
+                <div className="muted">+ {item.addons.map((a) => a.addonName).join(", ")}</div>
+              )}
+              {item.specialNote && (
+                <div style={{ fontSize: 12, color: "#b45309", fontWeight: 600 }}>
+                  Note: {item.specialNote}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="row-between" style={{ marginBottom: 10 }}>
+          <span className="muted">Total</span>
+          <strong>₹{order.totalAmount}</strong>
+        </div>
+
+        <div className="row-gap">
+          {order.status === "PENDING" && (
+            <>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() => handleStatusChange(order, "PREPARING")}
+              >
+                Accept & Prepare
+              </button>
+              <button
+                className="btn btn-danger btn-sm"
+                onClick={() => handleStatusChange(order, "CANCELLED")}
+              >
+                Cancel
+              </button>
+            </>
+          )}
+
+          {order.status === "PREPARING" && (
+            <>
+              <button
+                className="btn btn-success btn-sm"
+                onClick={() => handleStatusChange(order, "READY")}
+              >
+                Mark Ready
+              </button>
+              <button
+                className="btn btn-danger btn-sm"
+                onClick={() => handleStatusChange(order, "CANCELLED")}
+              >
+                Cancel
+              </button>
+            </>
+          )}
+
+          {order.status === "READY" && (
+            <button
+              className="btn btn-dark btn-sm"
+              onClick={() => handleStatusChange(order, "COMPLETED")}
+            >
+              Mark Completed
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="container">
       <div className="row-between" style={{ marginBottom: 14, flexWrap: "wrap" }}>
         <div>
-          <h2 style={{ margin: 0 }}>Staff Kitchen Dashboard</h2>
+          <h2 style={{ margin: 0 }}>Staff Kitchen Display (KDS)</h2>
           <div className="live-indicator">
             <span className={`live-dot ${liveConnected ? "" : "offline"}`} />
-            {liveConnected ? "Live Stream Connected" : "Reconnecting..."}
+            {liveConnected ? "Live SSE Connected" : "Reconnecting..."}
           </div>
         </div>
 
@@ -119,11 +246,11 @@ export default function StaffPage() {
 
       <div className="stats-row">
         <div className="card">
-          <div className="muted">Active Queue</div>
+          <div className="muted">Active Kitchen Queue</div>
           <strong style={{ fontSize: 22, color: "var(--forest)" }}>{activeCount}</strong>
         </div>
         <div className="card">
-          <div className="muted">Completed</div>
+          <div className="muted">Completed Orders</div>
           <strong style={{ fontSize: 22, color: "var(--emerald)" }}>{completedCount}</strong>
         </div>
         <div className="card">
@@ -144,123 +271,73 @@ export default function StaffPage() {
       {error && <div className="alert alert-error">{error}</div>}
 
       <div className="category-pills">
-        {STATUS_FILTERS.map((st) => (
-          <button
-            key={st}
-            className={`pill-btn ${statusFilter === st ? "active" : ""}`}
-            onClick={() => setStatusFilter(st)}
-          >
-            {st} ({st === "ALL" ? orders.length : orders.filter((o) => o.status === st).length})
-          </button>
-        ))}
+        <button
+          className={`pill-btn ${viewMode === "BOARD" ? "active" : ""}`}
+          onClick={() => setViewMode("BOARD")}
+        >
+          Live Kitchen Board ({activeCount})
+        </button>
+        <button
+          className={`pill-btn ${viewMode === "HISTORY" ? "active" : ""}`}
+          onClick={() => setViewMode("HISTORY")}
+        >
+          Completed & Cancelled ({historyOrders.length})
+        </button>
       </div>
 
-      {loading && <div className="card">Loading orders...</div>}
+      {loading && <div className="card">Loading kitchen orders...</div>}
 
-      {!loading && visibleOrders.length === 0 && (
-        <div className="empty-state">No orders in this status.</div>
+      {!loading && viewMode === "BOARD" && (
+        <div className="kds-board">
+          <div className="kds-column">
+            <div className="kds-col-header">
+              <span>New Orders</span>
+              <span className="badge status-PENDING">{pendingOrders.length}</span>
+            </div>
+            {pendingOrders.length === 0 ? (
+              <div className="muted">No pending orders.</div>
+            ) : (
+              pendingOrders.map((o) => renderOrderTicket(o, true))
+            )}
+          </div>
+
+          <div className="kds-column">
+            <div className="kds-col-header">
+              <span>Preparing</span>
+              <span className="badge status-PREPARING">{preparingOrders.length}</span>
+            </div>
+            {preparingOrders.length === 0 ? (
+              <div className="muted">Nothing preparing right now.</div>
+            ) : (
+              preparingOrders.map((o) => renderOrderTicket(o, true))
+            )}
+          </div>
+
+          <div className="kds-column">
+            <div className="kds-col-header">
+              <span>Ready to Serve</span>
+              <span className="badge status-READY">{readyOrders.length}</span>
+            </div>
+            {readyOrders.length === 0 ? (
+              <div className="muted">No orders waiting for pickup.</div>
+            ) : (
+              readyOrders.map((o) => renderOrderTicket(o, true))
+            )}
+          </div>
+        </div>
       )}
 
-      <div className="grid">
-        {visibleOrders.map((order) => (
-          <div key={order.id} className={`card ticket-${order.status} animate-in`}>
-            <div className="row-between" style={{ marginBottom: 8 }}>
-              <div>
-                <strong>{order.orderNumber}</strong>
-                <div className="muted">
-                  Table {order.tableNumber} • {order.customerName}
-                </div>
-                <div className="muted" style={{ fontSize: 11.5 }}>
-                  {order.customerPhone} •{" "}
-                  {new Date(order.createdAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </div>
-              </div>
-              <span className={`badge status-${order.status}`}>{order.status}</span>
+      {!loading && viewMode === "HISTORY" && (
+        <>
+          {historyOrders.length === 0 ? (
+            <div className="empty-state">No completed or cancelled orders yet.</div>
+          ) : (
+            <div className="grid">
+              {historyOrders.map((o) => renderOrderTicket(o, false))}
             </div>
-
-            <div
-              style={{
-                borderTop: "1px solid #f0f2f0",
-                borderBottom: "1px solid #f0f2f0",
-                padding: "8px 0",
-                margin: "8px 0",
-              }}
-            >
-              {order.items.map((item) => (
-                <div key={item.id} style={{ marginBottom: 6 }}>
-                  <div className="row-between">
-                    <span>
-                      <strong>{item.quantity}x</strong> {item.itemName}
-                    </span>
-                    <span>₹{item.lineTotal}</span>
-                  </div>
-                  {item.addons.length > 0 && (
-                    <div className="muted">+ {item.addons.map((a) => a.addonName).join(", ")}</div>
-                  )}
-                  {item.specialNote && (
-                    <div style={{ fontSize: 12, color: "#b45309", fontWeight: 600 }}>
-                      Note: {item.specialNote}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="row-between" style={{ marginBottom: 12 }}>
-              <span className="muted">Order Total</span>
-              <strong>₹{order.totalAmount}</strong>
-            </div>
-
-            <div className="row-gap">
-              {order.status === "PENDING" && (
-                <>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={() => handleStatusChange(order, "PREPARING")}
-                  >
-                    Accept & Prepare
-                  </button>
-                  <button
-                    className="btn btn-danger btn-sm"
-                    onClick={() => handleStatusChange(order, "CANCELLED")}
-                  >
-                    Cancel
-                  </button>
-                </>
-              )}
-
-              {order.status === "PREPARING" && (
-                <>
-                  <button
-                    className="btn btn-success btn-sm"
-                    onClick={() => handleStatusChange(order, "READY")}
-                  >
-                    Mark Ready
-                  </button>
-                  <button
-                    className="btn btn-danger btn-sm"
-                    onClick={() => handleStatusChange(order, "CANCELLED")}
-                  >
-                    Cancel
-                  </button>
-                </>
-              )}
-
-              {order.status === "READY" && (
-                <button
-                  className="btn btn-dark btn-sm"
-                  onClick={() => handleStatusChange(order, "COMPLETED")}
-                >
-                  Mark Completed
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
