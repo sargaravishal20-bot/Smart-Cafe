@@ -247,15 +247,15 @@ export default function StaffPage() {
       <div className="stats-row">
         <div className="card">
           <div className="muted">Active Kitchen Queue</div>
-          <strong style={{ fontSize: 22, color: "var(--forest)" }}>{activeCount}</strong>
+          <strong style={{ fontSize: 22, color: "var(--espresso)" }}>{activeCount}</strong>
         </div>
         <div className="card">
           <div className="muted">Completed Orders</div>
-          <strong style={{ fontSize: 22, color: "var(--emerald)" }}>{completedCount}</strong>
+          <strong style={{ fontSize: 22, color: "var(--sage)" }}>{completedCount}</strong>
         </div>
         <div className="card">
           <div className="muted">Total Revenue</div>
-          <strong style={{ fontSize: 22, color: "var(--forest)" }}>₹{totalRevenue}</strong>
+          <strong style={{ fontSize: 22, color: "var(--espresso)" }}>₹{totalRevenue}</strong>
         </div>
       </div>
 

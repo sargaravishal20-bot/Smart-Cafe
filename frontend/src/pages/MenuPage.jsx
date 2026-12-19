@@ -73,13 +73,15 @@ export default function MenuPage() {
       <div className="table-banner animate-in">
         <div>
           <span className="table-pill">Table {tableNumber} • QR Dine-In</span>
-          <h2 style={{ margin: "2px 0 4px", fontSize: 22 }}>Freshly Brewed & Made to Order</h2>
-          <div style={{ fontSize: 13, color: "#d4e9e2" }}>
+          <h2 className="font-editorial" style={{ margin: "2px 0 4px", fontSize: 26 }}>
+            Freshly Brewed &amp; Made to Order
+          </h2>
+          <div style={{ fontSize: 13, color: "#e5dcd3" }}>
             Customize items with add-ons or special notes and send straight to the kitchen.
           </div>
         </div>
 
-        <button className="btn btn-primary" onClick={() => setIsCartOpen(true)}>
+        <button className="btn btn-accent" onClick={() => setIsCartOpen(true)}>
           View Cart ({totalCartItems}) • ₹{totalCartPrice}
         </button>
       </div>
@@ -217,7 +219,7 @@ export default function MenuPage() {
             <strong>{totalCartItems}</strong> {totalCartItems === 1 ? "item" : "items"} in cart •{" "}
             <strong>₹{totalCartPrice}</strong>
           </span>
-          <strong style={{ color: "var(--mint)" }}>View Cart →</strong>
+          <strong style={{ color: "#fed7aa" }}>View Cart →</strong>
         </div>
       )}
 
