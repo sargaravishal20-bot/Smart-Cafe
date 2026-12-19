@@ -5,21 +5,21 @@ import { fetchTables } from "../api/api";
 
 const HERO_SLIDES = [
   {
-    word: "DRIPDAY",
+    word: "SMARTCAFE",
     mission:
       "SMART CAFE CREATES WARM, INSPIRING SPACES WHERE COMMUNITY, CREATIVITY, AND QUALITY COFFEE COME TOGETHER.",
     taglineTop: "YOUR COZY CORNER,",
     taglineBottom: "EVERY DAY.",
   },
   {
-    word: "ICEDBREW",
+    word: "COLDCOFFEE",
     mission:
       "SCAN YOUR TABLE QR TO CUSTOMIZE CHILLED COLD COFFEE WITH EXTRA SHOT, CHOCOLATE OR ICE CREAM IN SECONDS.",
     taglineTop: "FRESHLY CHILLED,",
     taglineBottom: "MADE FOR YOU.",
   },
   {
-    word: "KITCHENSYNC",
+    word: "LIVEORDER",
     mission:
       "EVERY ORDER GOES STRAIGHT TO OUR LIVE KITCHEN DISPLAY BOARD WITH REAL-TIME STATUS UPDATES AT YOUR SEAT.",
     taglineTop: "ORDER AT TABLE,",

@@ -239,11 +239,12 @@ a {
 .hero-display-word {
   font-family: "Bagel Fat One", cursive;
   color: var(--cream);
-  font-size: clamp(64px, 17vw, 235px);
-  line-height: 0.9;
+  font-size: clamp(46px, 13.5vw, 185px);
+  line-height: 0.92;
   letter-spacing: 0.01em;
   margin: 0;
   text-transform: uppercase;
+  white-space: nowrap;
   animation: wordZoom 0.35s ease both;
 }
 
