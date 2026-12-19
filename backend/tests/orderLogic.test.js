@@ -106,6 +106,40 @@ test("validates customer details and cart items", () => {
   );
 });
 
+test("rejects obvious fake names and dummy phone numbers", () => {
+  assert.equal(
+    validateOrderInput({
+      tableNumber: "T1",
+      customerName: "test",
+      customerPhone: "9876543210",
+      items: [{ menuItemId: 1, quantity: 1 }],
+    }).valid,
+    false
+  );
+
+  assert.equal(
+    validateOrderInput({
+      tableNumber: "T1",
+      customerName: "asdf",
+      customerPhone: "9876543210",
+      items: [{ menuItemId: 1, quantity: 1 }],
+    }).valid,
+    false
+  );
+
+  for (const badPhone of ["0000000000", "9999999999", "1234567890", "5555555555"]) {
+    assert.equal(
+      validateOrderInput({
+        tableNumber: "T1",
+        customerName: "Aarav",
+        customerPhone: badPhone,
+        items: [{ menuItemId: 1, quantity: 1 }],
+      }).valid,
+      false
+    );
+  }
+});
+
 test("enforces allowed order status transitions", () => {
   assert.equal(canTransitionStatus("PENDING", "PREPARING"), true);
   assert.equal(canTransitionStatus("PENDING", "CANCELLED"), true);

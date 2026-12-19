@@ -105,6 +105,10 @@ function StaffDashboardContent() {
   function renderOrderTicket(order, showTimer = true) {
     const elapsed = formatElapsed(order.createdAt, nowMs);
     const timerClass = elapsed.mins >= 10 ? "late" : elapsed.mins >= 5 ? "warn" : "";
+    const itemCount = order.items.reduce((sum, i) => sum + i.quantity, 0);
+    const needsTableVerify =
+      (order.status === "PENDING" || order.status === "PREPARING") &&
+      (order.totalAmount >= 500 || itemCount >= 4);
 
     return (
       <div
@@ -130,6 +134,15 @@ function StaffDashboardContent() {
             </span>
           </div>
         </div>
+
+        {needsTableVerify && (
+          <div
+            className="alert alert-warning"
+            style={{ padding: "6px 10px", marginBottom: 8, fontSize: 12, fontWeight: 600 }}
+          >
+            High-value / large order — Verify at Table {order.tableNumber} before preparing
+          </div>
+        )}
 
         <div
           style={{

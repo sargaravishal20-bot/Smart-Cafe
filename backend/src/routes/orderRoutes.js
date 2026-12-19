@@ -4,6 +4,7 @@ const prisma = require("../config/db");
 const { requireStaff } = require("../middleware/auth");
 const { AppError, asyncHandler } = require("../middleware/errorHandler");
 const {
+  MAX_ACTIVE_ORDERS_PER_TABLE,
   canTransitionStatus,
   validateOrderInput,
   buildOrderItemsAndTotal,
@@ -66,6 +67,22 @@ router.post(
           data: existingOrder,
         });
       }
+    }
+
+    // 1b. Prevent prank/spam flooding from a single table
+    const activeTableOrders = await prisma.order.count({
+      where: {
+        tableNumber,
+        status: { in: ["PENDING", "PREPARING"] },
+      },
+    });
+
+    if (activeTableOrders >= MAX_ACTIVE_ORDERS_PER_TABLE) {
+      throw new AppError(
+        `Table ${tableNumber} already has ${MAX_ACTIVE_ORDERS_PER_TABLE} active orders in queue. Please wait for current orders to complete.`,
+        429,
+        { code: "TABLE_ORDER_LIMIT" }
+      );
     }
 
     // 2. Fetch live menu items & add-ons from DB (never trust frontend prices)

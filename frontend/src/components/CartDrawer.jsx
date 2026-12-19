@@ -60,13 +60,23 @@ export default function CartDrawer({
       setErrorMsg("Your cart is empty.");
       return;
     }
-    if (customerName.trim().length < 2) {
-      setErrorMsg("Please enter your name (at least 2 characters).");
+    const cleanName = customerName.trim().toLowerCase();
+    const dummyNames = ["test", "testing", "fake", "asdf", "qwerty", "demo", "admin", "abc"];
+    const lettersOnly = cleanName.replace(/[^a-z]/g, "");
+    if (lettersOnly.length < 2 || dummyNames.includes(cleanName) || /^(.)\1+$/.test(lettersOnly)) {
+      setErrorMsg("Please enter your real name (at least 2 letters).");
       return;
     }
     const phoneDigits = customerPhone.replace(/\D/g, "");
-    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-      setErrorMsg("Please enter a valid 10-digit phone number.");
+    if (
+      phoneDigits.length < 10 ||
+      phoneDigits.length > 15 ||
+      /^(\d)\1+$/.test(phoneDigits) ||
+      phoneDigits === "1234567890" ||
+      phoneDigits === "0123456789" ||
+      (phoneDigits.length === 10 && !/^[6-9]\d{9}$/.test(phoneDigits))
+    ) {
+      setErrorMsg("Please enter a valid 10-digit mobile number.");
       return;
     }
 

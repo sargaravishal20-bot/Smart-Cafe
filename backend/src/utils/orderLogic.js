@@ -17,6 +17,48 @@ function canTransitionStatus(currentStatus, nextStatus) {
   return allowedNext.includes(nextStatus);
 }
 
+const MAX_ACTIVE_ORDERS_PER_TABLE = 3;
+
+const BLOCKED_FAKE_NAMES = new Set([
+  "test",
+  "testing",
+  "fake",
+  "asdf",
+  "qwerty",
+  "demo",
+  "admin",
+  "null",
+  "none",
+  "abc",
+]);
+
+function isLikelyFakeName(name) {
+  const clean = name.trim().toLowerCase();
+  if (clean.length < 2) return true;
+  if (BLOCKED_FAKE_NAMES.has(clean)) return true;
+  // Must contain at least 2 letters and not be a single repeated character (e.g. "aaaa")
+  const lettersOnly = clean.replace(/[^a-z]/g, "");
+  if (lettersOnly.length < 2) return true;
+  if (/^(.)\1+$/.test(lettersOnly)) return true;
+  return false;
+}
+
+function isLikelyFakePhone(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 15) return true;
+
+  // Reject all identical digits (e.g. 0000000000, 9999999999)
+  if (/^(\d)\1+$/.test(digits)) return true;
+
+  // Reject obvious dummy sequences
+  if (digits === "1234567890" || digits === "0123456789") return true;
+
+  // Standard 10-digit mobile numbers start with 6-9
+  if (digits.length === 10 && !/^[6-9]\d{9}$/.test(digits)) return true;
+
+  return false;
+}
+
 function validateOrderInput(body) {
   if (!body || typeof body !== "object") {
     return { valid: false, message: "Request body is required." };
@@ -30,14 +72,15 @@ function validateOrderInput(body) {
     return { valid: false, message: "Table number is required." };
   }
 
-  if (customerName.length < 2) {
-    return { valid: false, message: "Customer name must be at least 2 characters." };
+  if (isLikelyFakeName(customerName)) {
+    return { valid: false, message: "Please enter a valid real name (at least 2 letters)." };
   }
 
-  // Keep only digits to check phone length (supports 10-digit local or country codes)
-  const phoneDigits = customerPhone.replace(/\D/g, "");
-  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-    return { valid: false, message: "Please enter a valid 10-digit phone number." };
+  if (isLikelyFakePhone(customerPhone)) {
+    return {
+      valid: false,
+      message: "Please enter a valid 10-digit mobile number (dummy numbers like 9999999999 are not allowed).",
+    };
   }
 
   if (!Array.isArray(body.items) || body.items.length === 0) {
@@ -125,8 +168,11 @@ function buildOrderItemsAndTotal(requestedItems, dbMenuItems) {
 
 module.exports = {
   ALLOWED_TRANSITIONS,
+  MAX_ACTIVE_ORDERS_PER_TABLE,
   roundMoney,
   canTransitionStatus,
+  isLikelyFakeName,
+  isLikelyFakePhone,
   validateOrderInput,
   buildOrderItemsAndTotal,
 };
