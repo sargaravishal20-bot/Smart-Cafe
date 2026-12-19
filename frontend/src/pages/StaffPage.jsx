@@ -273,7 +273,6 @@ function StaffDashboardContent() {
         </div>
       </div>
 
-      {/* Anti-Prank Dynamic Table Codes */}
       {tables.length > 0 && (
         <div className="card" style={{ marginBottom: 16 }}>
           <div className="row-between" style={{ marginBottom: 8, flexWrap: "wrap" }}>

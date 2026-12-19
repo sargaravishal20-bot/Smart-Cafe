@@ -59,7 +59,6 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Full-Bleed Dark Pine Green Dribbble Hero */}
       <section className="caffora-hero">
         <div className="hero-display-wrap" key={currentSlide.word}>
           <h1 className="hero-display-word">
@@ -69,7 +68,6 @@ export default function HomePage() {
           </h1>
         </div>
 
-        {/* Centerpiece 3D Emerald Coffee Cup overlapping the giant display word */}
         <div className="cup-stage">
           <img
             src="/coffee-cup.png"
@@ -101,7 +99,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Bottom Left Mission + Carousel Arrows & Bottom Right Tagline */}
         <div className="hero-bottom-bar">
           <div>
             <p className="hero-mission">{currentSlide.mission}</p>
@@ -136,7 +133,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Cream Table QR Hub below the fold */}
       <div className="container">
         <div className="row-between" style={{ marginBottom: 18, flexWrap: "wrap" }}>
           <div>
@@ -215,7 +211,6 @@ export default function HomePage() {
           })}
         </div>
 
-        {/* Subtle Staff & Admin Portal Footer (separate from customer ordering) */}
         <footer
           style={{
             marginTop: 44,

@@ -32,7 +32,6 @@ export default function Navbar() {
           <span className="brand-bottom">CAFE</span>
         </NavLink>
 
-        {/* Separate navigation: Customer view vs Staff/Admin portal */}
         {isStaffArea ? (
           <nav className="nav-pill-bar">
             <NavLink

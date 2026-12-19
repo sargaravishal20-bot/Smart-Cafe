@@ -123,7 +123,7 @@ a {
   padding: 28px 18px 80px;
 }
 
-/* Navbar (Exact Dribbble Top Bar) */
+/* Navbar */
 .navbar {
   background: var(--pine);
   position: sticky;
@@ -214,7 +214,7 @@ a {
   transform: scale(1.06);
 }
 
-/* Dribbble Full-Bleed Dark Pine Hero */
+/* Hero */
 .caffora-hero {
   background: var(--pine);
   color: var(--cream);
@@ -260,7 +260,7 @@ a {
   transform: rotate(2deg) translateY(4px);
 }
 
-/* 3D Cup Centerpiece overlapping DRIPDAY */
+/* Cup Centerpiece */
 .cup-stage {
   position: absolute;
   bottom: -18px;
@@ -279,7 +279,7 @@ a {
   filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.45));
 }
 
-/* Crisp Cream Print Overlaid Onto the 3D Cup */
+/* Cup Text Overlay */
 .cup-print {
   position: absolute;
   inset: 0;
@@ -316,7 +316,7 @@ a {
   opacity: 0.85;
 }
 
-/* Bottom Left Mission + Carousel Arrows & Bottom Right Tagline */
+/* Hero Bottom Controls */
 .hero-bottom-bar {
   max-width: 1240px;
   width: 100%;

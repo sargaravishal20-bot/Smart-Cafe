@@ -71,7 +71,6 @@ export default function MenuPage() {
 
   return (
     <div className="container">
-      {/* Table Welcome Strip */}
       <div className="table-banner animate-in">
         <div>
           <span className="table-pill">Table {tableNumber} • QR Dine-In</span>
@@ -95,7 +94,6 @@ export default function MenuPage() {
         </button>
       </div>
 
-      {/* Category Pill Tabs */}
       <div className="category-pills">
         <button
           className={`pill-btn ${categoryId === "" ? "active" : ""}`}
@@ -114,7 +112,6 @@ export default function MenuPage() {
         ))}
       </div>
 
-      {/* Search, Veg/Non-Veg & Price Sort */}
       <div className="filters-bar">
         <input
           className="input"
@@ -136,7 +133,6 @@ export default function MenuPage() {
         </select>
       </div>
 
-      {/* Loading Skeletons */}
       {loading && (
         <div className="grid">
           {[1, 2, 3, 4].map((n) => (

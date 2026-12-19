@@ -54,7 +54,6 @@ router.post(
       req.body.expectedTotal !== undefined ? Number(req.body.expectedTotal) : null;
     const confirmPriceChange = Boolean(req.body.confirmPriceChange);
 
-    // 1. Prevent duplicate orders if user clicked "Place Order" multiple times
     if (idempotencyKey) {
       const existingOrder = await prisma.order.findUnique({
         where: { idempotencyKey },
@@ -70,7 +69,7 @@ router.post(
       }
     }
 
-    // 1a. Verify the 4-digit Table Code so remote users cannot spam fake orders
+    // Check 4-digit table code printed on the table QR stand
     const cafeTable = await prisma.cafeTable.findUnique({
       where: { tableNumber },
     });
@@ -83,7 +82,6 @@ router.post(
       );
     }
 
-    // 1b. Prevent prank/spam flooding from a single table
     const activeTableOrders = await prisma.order.count({
       where: {
         tableNumber,
@@ -99,7 +97,7 @@ router.post(
       );
     }
 
-    // 2. Fetch live menu items & add-ons from DB (never trust frontend prices)
+    // Compute totals strictly from DB prices
     const menuIds = [...new Set(req.body.items.map((i) => Number(i.menuItemId)))];
     const dbMenuItems = await prisma.menuItem.findMany({
       where: { id: { in: menuIds } },
@@ -109,7 +107,6 @@ router.post(
     const { unavailableItems, preparedItems, subtotal, totalAmount } =
       buildOrderItemsAndTotal(req.body.items, dbMenuItems);
 
-    // 3. Reject if any item or add-on became unavailable while checking out
     if (unavailableItems.length > 0) {
       throw new AppError(
         `Some items are no longer available: ${unavailableItems.join(", ")}`,
@@ -118,7 +115,6 @@ router.post(
       );
     }
 
-    // 4. Inform customer if menu prices changed after adding to cart
     if (
       expectedTotal !== null &&
       !Number.isNaN(expectedTotal) &&
