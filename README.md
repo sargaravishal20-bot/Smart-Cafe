@@ -74,20 +74,6 @@ smart-cafe/
 
 ---
 
-## Database ER Diagram
-```mermaid
-erDiagram
-    CafeTable ||--o{ Order : "has"
-    Category ||--o{ MenuItem : "contains"
-    MenuItem ||--o{ Addon : "offers"
-    Order ||--|{ OrderItem : "includes"
-    OrderItem ||--o{ OrderItemAddon : "has"
-    MenuItem o|--o{ OrderItem : "optional ref (SetNull)"
-    Addon o|--o{ OrderItemAddon : "optional ref (SetNull)"
-```
-
----
-
 ## Local Setup & Running
 
 ### Option A: Run Locally with Node.js
