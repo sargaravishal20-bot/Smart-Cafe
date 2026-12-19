@@ -5,11 +5,21 @@ export function getApiBaseUrl() {
 }
 
 export function getStaffKey() {
-  return localStorage.getItem("cafe_staff_key") || "cafe-staff-123";
+  return localStorage.getItem("cafe_staff_key") || "";
 }
 
 export function setStaffKey(key) {
   localStorage.setItem("cafe_staff_key", key);
+}
+
+export function clearStaffKey() {
+  localStorage.removeItem("cafe_staff_key");
+}
+
+export async function verifyStaffKey(key) {
+  return request("/api/staff/verify", {
+    headers: { "x-staff-key": key },
+  });
 }
 
 async function request(path, options = {}) {

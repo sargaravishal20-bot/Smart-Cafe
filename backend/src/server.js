@@ -4,6 +4,7 @@ const cors = require("cors");
 const swaggerUi = require("swagger-ui-express");
 
 const swaggerSpec = require("./config/swagger");
+const { requireStaff } = require("./middleware/auth");
 const { errorHandler } = require("./middleware/errorHandler");
 const tableRoutes = require("./routes/tableRoutes");
 const menuRoutes = require("./routes/menuRoutes");
@@ -22,6 +23,11 @@ app.use(express.json());
 // Health check
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Smart Cafe API is running" });
+});
+
+// Verify staff passcode against STAFF_API_KEY
+app.get("/api/staff/verify", requireStaff, (req, res) => {
+  res.json({ success: true, message: "Staff passcode verified" });
 });
 
 // Swagger OpenAPI docs

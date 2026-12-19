@@ -3,9 +3,9 @@ import {
   fetchAllOrders,
   getApiBaseUrl,
   getStaffKey,
-  setStaffKey,
   updateOrderStatus,
 } from "../api/api";
+import StaffGate from "../components/StaffGate";
 
 function formatElapsed(createdAt, nowMs) {
   const diffSec = Math.max(0, Math.floor((nowMs - new Date(createdAt).getTime()) / 1000));
@@ -17,8 +17,7 @@ function formatElapsed(createdAt, nowMs) {
   };
 }
 
-export default function StaffPage() {
-  const [staffKeyInput, setStaffKeyInput] = useState(getStaffKey());
+function StaffDashboardContent() {
   const [orders, setOrders] = useState([]);
   const [viewMode, setViewMode] = useState("BOARD"); // BOARD | HISTORY
   const [loading, setLoading] = useState(true);
@@ -76,13 +75,7 @@ export default function StaffPage() {
     return () => {
       eventSource.close();
     };
-  }, [staffKeyInput]);
-
-  function handleSaveStaffKey(e) {
-    e.preventDefault();
-    setStaffKey(staffKeyInput.trim());
-    loadOrders();
-  }
+  }, []);
 
   async function handleStatusChange(order, nextStatus) {
     setError("");
@@ -230,18 +223,9 @@ export default function StaffPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSaveStaffKey} className="row-gap">
-          <input
-            className="input"
-            style={{ width: 165 }}
-            value={staffKeyInput}
-            onChange={(e) => setStaffKeyInput(e.target.value)}
-            placeholder="Staff key"
-          />
-          <button type="submit" className="btn btn-dark btn-sm">
-            Connect
-          </button>
-        </form>
+        <button className="btn btn-sm" onClick={loadOrders}>
+          Refresh
+        </button>
       </div>
 
       <div className="stats-row">
@@ -339,5 +323,13 @@ export default function StaffPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function StaffPage() {
+  return (
+    <StaffGate title="Staff Kitchen Login">
+      <StaffDashboardContent />
+    </StaffGate>
   );
 }

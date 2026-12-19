@@ -34,6 +34,16 @@ const swaggerSpec = {
         responses: { 200: { description: "Backend is running" } },
       },
     },
+    "/api/staff/verify": {
+      get: {
+        summary: "Verify staff passcode header",
+        security: [{ StaffKeyAuth: [] }],
+        responses: {
+          200: { description: "Valid staff key" },
+          401: { description: "Invalid or missing staff key" },
+        },
+      },
+    },
     "/api/tables": {
       get: {
         summary: "List all cafe tables for QR codes",

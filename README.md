@@ -86,8 +86,8 @@ npm test
 - **Table QR Codes (`/`)**: Generates scannable QR codes for Tables `T1`–`T6`.
 - **Customer Menu (`/menu?table=T1`)**: Search, category & Veg/Non-Veg filter, price sort, add-on customization, special notes, cart & checkout.
 - **Order Tracker (`/order/:orderNumber?token=...`)**: Live SSE order status updates (`PENDING` → `PREPARING` → `READY` → `COMPLETED`).
-- **Staff Kitchen Dashboard (`/staff`)**: Real-time incoming orders via SSE, status filters, transition buttons, conflict detection, and sales summary. Default staff passcode: `cafe-staff-123` (configured in `STAFF_API_KEY`).
-- **Menu Admin (`/admin`)**: Create/edit/delete categories, menu items, availability toggles, and add-ons.
+- **Staff Kitchen Dashboard (`/staff`)**: Protected by Staff Passcode (`cafe-staff-123` via `STAFF_API_KEY`). Real-time incoming orders via SSE, 3-column Kitchen Display Board with live timers, transition buttons, conflict detection, and sales summary.
+- **Menu Admin (`/admin`)**: Protected by Staff Passcode (`cafe-staff-123` via `STAFF_API_KEY`). Create/edit/delete categories, menu items, availability toggles, and add-ons.
 
 ## Deployment Guide
 1. **Database**: Create a PostgreSQL database on [Neon](https://neon.tech) or [Supabase](https://supabase.com) and copy the connection string.

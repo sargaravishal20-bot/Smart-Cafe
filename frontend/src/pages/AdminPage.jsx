@@ -10,8 +10,9 @@ import {
   fetchMenu,
   updateMenuItem,
 } from "../api/api";
+import StaffGate from "../components/StaffGate";
 
-export default function AdminPage() {
+function AdminContent() {
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -484,5 +485,13 @@ export default function AdminPage() {
         </table>
       </div>
     </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <StaffGate title="Menu Admin Login">
+      <AdminContent />
+    </StaffGate>
   );
 }

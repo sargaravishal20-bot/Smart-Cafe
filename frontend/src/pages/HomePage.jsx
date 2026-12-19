@@ -155,9 +155,6 @@ export default function HomePage() {
               Scan any QR code with your phone camera or click Open Menu to place an order
             </div>
           </div>
-          <Link to="/staff" className="btn btn-primary btn-sm">
-            Open Kitchen Board →
-          </Link>
         </div>
 
         {loading && <div className="card">Loading tables...</div>}
@@ -213,6 +210,31 @@ export default function HomePage() {
             );
           })}
         </div>
+
+        {/* Subtle Staff & Admin Portal Footer (separate from customer ordering) */}
+        <footer
+          style={{
+            marginTop: 44,
+            paddingTop: 18,
+            borderTop: "1px solid var(--border)",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 10,
+          }}
+        >
+          <span className="muted">Smart Cafe • QR Dine-In Ordering</span>
+          <div className="row-gap">
+            <Link to="/staff" className="muted" style={{ fontWeight: 600 }}>
+              Staff Kitchen Login →
+            </Link>
+            <span className="muted">•</span>
+            <Link to="/admin" className="muted" style={{ fontWeight: 600 }}>
+              Menu Admin Login →
+            </Link>
+          </div>
+        </footer>
       </div>
     </div>
   );
